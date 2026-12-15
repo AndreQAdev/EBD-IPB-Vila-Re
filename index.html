@@ -22,7 +22,9 @@
               green: '#1B4D3E',
               dark: '#12352A',
               light: '#E8F3EF',
-              red: '#D62828'
+              accent: '#2E7D63',
+              red: '#D62828',
+              gold: '#D97706'
             }
           }
         }
@@ -37,27 +39,31 @@
       overscroll-behavior-y: contain;
     }
     body {
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
     }
     header {
       padding-top: env(safe-area-inset-top);
     }
     nav.bottom-nav {
       padding-bottom: env(safe-area-inset-bottom);
-      height: calc(4rem + env(safe-area-inset-bottom));
+      height: calc(4.25rem + env(safe-area-inset-bottom));
     }
     input, select, textarea {
       font-size: 16px !important;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes pulseSlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-    @keyframes loadBar { 0% { width: 0%; } 100% { width: 100%; } }
+    @keyframes loadBar { 0% { width: 0%; } 65% { width: 85%; } 100% { width: 100%; } }
     .animate-logo { animation: pulseSlow 2s ease-in-out infinite; }
-    .animate-progress { animation: loadBar 2s ease-out forwards; }
+    .animate-progress { animation: loadBar 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
 </head>
 <body class="text-slate-800 antialiased select-none">
 
-  <!-- SPLASH SCREEN (LOGOTIPO IPB VILA RÉ) -->
+  <!-- ======================================================================= -->
+  <!-- TELA DE ABERTURA (SPLASH SCREEN COM LOGOTIPO OFICIAL IPB VILA RÉ)       -->
+  <!-- ======================================================================= -->
   <div id="splashScreen" class="fixed inset-0 z-50 bg-gradient-to-b from-[#12352A] via-[#1B4D3E] to-[#12352A] flex flex-col items-center justify-between p-8 text-white transition-opacity duration-500">
     <div class="w-full flex justify-end">
       <span class="text-[11px] font-semibold tracking-widest uppercase text-emerald-200/80 bg-white/10 px-3 py-1 rounded-full">IPB Vila Ré</span>
@@ -80,12 +86,14 @@
       <div class="w-52 h-2 bg-black/25 rounded-full overflow-hidden mt-6 p-0.5">
         <div class="h-full bg-emerald-300 rounded-full animate-progress"></div>
       </div>
-      <p id="splashStatus" class="text-xs text-emerald-100/90 font-medium mt-3">Carregando cadastros e segurança...</p>
+      <p id="splashStatus" class="text-xs text-emerald-100/90 font-medium mt-3">Carregando cadastros, estudos, fórum e segurança...</p>
     </div>
     <p class="text-[11px] text-emerald-200/80 text-center max-w-xs leading-relaxed">"Habite, ricamente, em vós a palavra de Cristo; instruí-vos e aconselhai-vos mutuamente em toda a sabedoria..." Cl 3:16</p>
   </div>
 
-  <!-- CABEÇALHO SUPERIOR -->
+  <!-- ======================================================================= -->
+  <!-- CABEÇALHO SUPERIOR FIXO                                                 -->
+  <!-- ======================================================================= -->
   <header class="bg-ipb-green text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -120,16 +128,20 @@
         <span class="text-emerald-200 font-medium">📅 Domingo:</span>
         <div class="flex items-center gap-2">
           <input type="date" id="sundayDateInput" class="bg-white/10 text-white font-semibold px-2 py-1 rounded-lg border border-white/20 text-xs" />
-          <span id="dbBadge" class="text-[10px] bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded font-semibold">Web Ativo</span>
+          <span id="dbBadge" class="text-[10px] bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded font-semibold">Banco Nativo</span>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- CONTEÚDO PRINCIPAL -->
+  <!-- ======================================================================= -->
+  <!-- CONTEÚDO PRINCIPAL DAS ABAS                                             -->
+  <!-- ======================================================================= -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    <!-- ABA 1: CLASSES -->
+    <!-- ===================================================================== -->
+    <!-- ABA 1: CLASSES, ANIVERSARIANTES E GOVERNANÇA                          -->
+    <!-- ===================================================================== -->
     <section id="tab-classes" class="space-y-4">
       <div id="pendingApprovalsBanner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2">
         <div>
@@ -161,7 +173,7 @@
         <div id="studentOwnReportContent" class="space-y-2.5"></div>
       </div>
 
-      <!-- VISÃO GESTÃO DE CLASSES -->
+      <!-- VISÃO GESTÃO DE CLASSES (VISITANTE, PROFESSOR E ADMIN) -->
       <div id="classesManagementView" class="space-y-4">
         <div class="grid grid-cols-3 gap-2.5">
           <div class="bg-white p-3 rounded-2xl shadow-sm text-center">
@@ -209,7 +221,9 @@
       </div>
     </section>
 
-    <!-- ABA 1B: CHAMADA DA CLASSE -->
+    <!-- ===================================================================== -->
+    <!-- ABA 1B: CHAMADA DA CLASSE                                             -->
+    <!-- ===================================================================== -->
     <section id="tab-chamada" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-1.5 flex-wrap">
         <button onclick="backToClasses()" class="text-xs font-bold text-ipb-green bg-ipb-light px-3 py-1.5 rounded-xl">← Classes</button>
@@ -246,7 +260,9 @@
       </div>
     </section>
 
-    <!-- ABA 2: ESTUDOS -->
+    <!-- ===================================================================== -->
+    <!-- ABA 2: PORTAL DE ESTUDOS                                              -->
+    <!-- ===================================================================== -->
     <section id="tab-estudo" class="hidden space-y-3">
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2">
         <div class="flex justify-between items-center">
@@ -260,7 +276,9 @@
       <div id="studentMaterialsList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ABA 3: PREGAÇÕES -->
+    <!-- ===================================================================== -->
+    <!-- ABA 3: PREGAÇÕES & ESBOÇOS                                            -->
+    <!-- ===================================================================== -->
     <section id="tab-pregacoes" class="hidden space-y-3">
       <div class="flex items-center justify-between">
         <div>
@@ -272,7 +290,50 @@
       <div id="sermonsList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ABA 4: AVISOS -->
+    <!-- ===================================================================== -->
+    <!-- ABA 4: FÓRUM (PERGUNTAS E RESPOSTAS)                                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-forum" class="hidden space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-800">Fórum • Perguntas & Respostas</h2>
+          <p class="text-[11px] text-slate-500">Tire dúvidas das lições e interaja com a EBD</p>
+        </div>
+        <button onclick="openNewQuestionModal()" class="text-xs font-bold bg-ipb-green text-white px-3 py-2 rounded-xl shadow-sm active:scale-95 transition shrink-0">
+          + Perguntar
+        </button>
+      </div>
+      <div id="forumList" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 5: DICAS CULTURAIS (LIVROS, ARTIGOS E MÚSICAS)                    -->
+    <!-- ABA 4C: DICAS TEOLÓGICAS (LIVROS, ARTIGOS E MÚSICAS) -->
+    <section id="tab-dicas" class="hidden space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-800">Dicas Teológicas • Livros, Artigos & Músicas</h2>
+          <p class="text-[11px] text-slate-500">Indicações para edificação e estudo da EBD</p>
+        </div>
+        <button id="btnNewTip" onclick="openNewTipModal()" class="hidden text-xs font-bold bg-ipb-green text-white px-3 py-2 rounded-xl shadow-sm active:scale-95 transition shrink-0">
+          + Indicar
+        </button>
+      </div>
+
+      <!-- Filtro por Categoria -->
+      <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+        <button onclick="setTipsFilter('all')" id="tipFilter-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ipb-green text-white shrink-0">Todos</button>
+        <button onclick="setTipsFilter('livro')" id="tipFilter-livro" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">📖 Livros</button>
+        <button onclick="setTipsFilter('artigo')" id="tipFilter-artigo" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">📰 Artigos</button>
+        <button onclick="setTipsFilter('musica')" id="tipFilter-musica" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">🎵 Músicas</button>
+      </div>
+
+      <div id="tipsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 6: MURAL DE AVISOS & FOLDERS                                      -->
+    <!-- ===================================================================== -->
     <section id="tab-avisos" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -287,44 +348,9 @@
       <div id="noticesList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ABA 4B: FÓRUM (PERGUNTAS E RESPOSTAS) -->
-    <section id="tab-forum" class="hidden space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-800">Fórum • Perguntas & Respostas</h2>
-          <p class="text-[11px] text-slate-500">Tire dúvidas das lições e interaja com a EBD</p>
-        </div>
-        <button onclick="openNewQuestionModal()" class="text-xs font-bold bg-ipb-green text-white px-3 py-2 rounded-xl shadow-sm active:scale-95 transition shrink-0">
-          + Perguntar
-        </button>
-      </div>
-      <div id="forumList" class="space-y-3"></div>
-    </section>
-
-    <!-- ABA 4C: DICAS (LIVROS, ARTIGOS E MÚSICAS) -->
-    <section id="tab-dicas" class="hidden space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-800">Dicas • Livros, Artigos & Músicas</h2>
-          <p class="text-[11px] text-slate-500">Indicações para edificação e estudo da EBD</p>
-        </div>
-        <button id="btnNewTip" onclick="openNewTipModal()" class="hidden text-xs font-bold bg-ipb-green text-white px-3 py-2 rounded-xl shadow-sm active:scale-95 transition shrink-0">
-          + Indicar
-        </button>
-      </div>
-
-      <!-- Filtro por Categoria -->
-      <div class="flex gap-1.5 overflow-x-auto pb-1">
-        <button onclick="setTipsFilter('all')" id="tipFilter-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ipb-green text-white shrink-0">Todos</button>
-        <button onclick="setTipsFilter('livro')" id="tipFilter-livro" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">📖 Livros</button>
-        <button onclick="setTipsFilter('artigo')" id="tipFilter-artigo" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">📰 Artigos</button>
-        <button onclick="setTipsFilter('musica')" id="tipFilter-musica" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0">🎵 Músicas</button>
-      </div>
-
-      <div id="tipsList" class="space-y-2.5"></div>
-    </section>
-
-    <!-- ABA 5: RELATÓRIOS -->
+    <!-- ===================================================================== -->
+    <!-- ABA 7: RELATÓRIOS CONSOLIDADOS (SUPERINTENDÊNCIA)                     -->
+    <!-- ===================================================================== -->
     <section id="tab-relatorios" class="hidden space-y-3">
       <div class="bg-white p-4 rounded-2xl shadow-sm">
         <div class="flex justify-between items-center mb-2">
@@ -350,43 +376,48 @@
 
   </main>
 
-  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
-  <nav class="bottom-nav fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30">
+  <!-- ======================================================================= -->
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR (7 ABAS COMPLETAS)                          -->
+  <!-- ======================================================================= -->
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 shadow-lg">
     <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-7 h-16">
       <button onclick="switchTab('classes')" id="nav-classes" class="flex flex-col items-center justify-center text-ipb-green font-bold">
-        <span class="text-sm">📋</span><span id="navClassesLabel" class="text-[9px]">Classes</span>
+        <span class="text-sm">📋</span><span id="navClassesLabel" class="text-[9px] leading-tight">Classes</span>
       </button>
       <button onclick="switchTab('estudo')" id="nav-estudo" class="flex flex-col items-center justify-center text-slate-400 font-medium">
-        <span class="text-sm">📖</span><span class="text-[9px]">Estudos</span>
+        <span class="text-sm">📖</span><span class="text-[9px] leading-tight">Estudos</span>
       </button>
       <button onclick="switchTab('pregacoes')" id="nav-pregacoes" class="flex flex-col items-center justify-center text-slate-400 font-medium">
-        <span class="text-sm">🎙️</span><span class="text-[9px]">Pregações</span>
+        <span class="text-sm">🎙️</span><span class="text-[9px] leading-tight">Pregações</span>
       </button>
       <button onclick="switchTab('forum')" id="nav-forum" class="flex flex-col items-center justify-center text-slate-400 font-medium">
         <span class="text-sm">💬</span><span class="text-[9px]">Fórum</span>
       </button>
-      <button onclick="switchTab('dicas')" id="nav-dicas" class="flex flex-col items-center justify-center text-slate-400 font-medium">
-        <span class="text-sm">📚</span><span class="text-[9px]">Dicas</span>
+      <button onclick="switchTab('dicas')" id="nav-dicas" class="flex flex-col items-center justify-center text-slate-400 font-medium leading-tight">
+        <span class="text-sm">📚</span><span class="text-[8.5px]">Dicas Teol.</span>
       </button>
       <button onclick="switchTab('avisos')" id="nav-avisos" class="flex flex-col items-center justify-center text-slate-400 font-medium relative">
-        <span id="noticeDot" class="hidden absolute top-2 right-3 w-2 h-2 bg-ipb-red rounded-full"></span>
-        <span class="text-sm">📢</span><span class="text-[9px]">Avisos</span>
+        <span id="noticeDot" class="hidden absolute top-2 right-2 w-2 h-2 bg-ipb-red rounded-full"></span>
+        <span class="text-sm">📢</span><span class="text-[9px] leading-tight">Avisos</span>
       </button>
       <button onclick="switchTab('relatorios')" id="nav-relatorios" class="flex flex-col items-center justify-center text-slate-400 font-medium">
-        <span class="text-sm">📊</span><span class="text-[9px]">Relatório</span>
+        <span class="text-sm">📊</span><span class="text-[9px] leading-tight">Relatório</span>
       </button>
     </div>
   </nav>
 
-  <!-- MODAL GENÉRICO -->
+  <!-- ======================================================================= -->
+  <!-- MODAL GENÉRICO & TOAST DE NOTIFICAÇÃO                                   -->
+  <!-- ======================================================================= -->
   <div id="modalBackdrop" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
     <div id="modalContent" class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[88dvh] overflow-y-auto space-y-4"></div>
   </div>
 
-  <!-- TOAST -->
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-[90vw]"></div>
 
-  <!-- BLOQUEIO DE INSTALAÇÃO / PRIMEIRO ACESSO (PIN 1864) -->
+  <!-- ======================================================================= -->
+  <!-- BLOQUEIO DE AUTORIZAÇÃO DO APARELHO (PIN DE INSTALAÇÃO 1864)            -->
+  <!-- ======================================================================= -->
   <div id="installGateOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-4">
       <div class="w-16 h-16 bg-ipb-light text-ipb-green rounded-2xl mx-auto flex items-center justify-center text-3xl shadow-inner">
@@ -624,7 +655,7 @@
         purgeExpiredItems();
         await saveState();
       } else {
-        // Só grava padrão se realmente não existir nada nem no IDB nem no localStorage
+        // Só grava dados iniciais de fábrica se o banco estiver 100% vazio pela primeira vez
         await saveState();
       }
     }
@@ -635,7 +666,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        console.warn('localStorage cheio (arquivos grandes mantidos no IndexedDB):', e);
+        console.warn('localStorage cheio (arquivos grandes mantidos com segurança no IndexedDB):', e);
       }
     }
 
@@ -868,7 +899,7 @@
         badgeLabel.textContent = 'Perfil';
       }
 
-      // Navegação inferior (oculta Relatórios para alunos)
+      // Navegação inferior (oculta Relatórios consolidados para alunos)
       const navRel = document.getElementById('nav-relatorios');
       const navGrid = document.getElementById('bottomNavGrid');
       const navClassesLbl = document.getElementById('navClassesLabel');
@@ -1967,7 +1998,7 @@
     }
 
     // =========================================================================
-    // 11. DICAS DE LIVROS, ARTIGOS E MÚSICAS
+    // 11. DICAS CULTURAIS (LIVROS, ARTIGOS E MÚSICAS)
     // =========================================================================
     function setTipsFilter(cat) {
       activeTipFilter = cat;
@@ -2264,7 +2295,7 @@
       if (savedSess) { try { session = JSON.parse(savedSess); } catch {} }
 
       renderAll();
-      const minSplashDelay = new Promise(resolve => setTimeout(resolve, 2000));
+      const minSplashDelay = new Promise(resolve => setTimeout(resolve, 1800));
 
       try {
         await Promise.all([loadState(), minSplashDelay]);
