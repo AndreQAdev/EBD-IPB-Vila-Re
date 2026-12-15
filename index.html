@@ -637,23 +637,34 @@
     // =========================================================================
     // 3. BANCO NATIVO INDEXEDDB + MIGRAÇÃO AUTOMÁTICA + EXPIRAÇÃO 30 DIAS
     // =========================================================================
+    let dbLoadFailed = false;
+
     function openDB() {
       return new Promise((resolve) => {
-        if (!window.indexedDB) return resolve(null);
+        if (!window.indexedDB) {
+          dbLoadFailed = true;
+          return resolve(null);
+        }
         let settled = false;
-        const done = (val) => { if (!settled) { settled = true; resolve(val); } };
-        setTimeout(() => done(null), 600);
+        const done = (val, failed = false) => {
+          if (!settled) {
+            settled = true;
+            if (failed) dbLoadFailed = true;
+            resolve(val);
+          }
+        };
+        setTimeout(() => done(null, true), 3000);
         try {
           const req = indexedDB.open(DB_NAME, 2);
           req.onupgradeneeded = (e) => {
             const db = e.target.result;
             if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
           };
-          req.onsuccess = (e) => done(e.target.result);
-          req.onerror = () => done(null);
-          req.onblocked = () => done(null);
+          req.onsuccess = (e) => done(e.target.result, false);
+          req.onerror = () => done(null, true);
+          req.onblocked = () => done(null, true);
         } catch {
-          done(null);
+          done(null, true);
         }
       });
     }
@@ -663,7 +674,7 @@
         if (!db) return resolve(null);
         let settled = false;
         const done = (val) => { if (!settled) { settled = true; resolve(val); } };
-        setTimeout(() => done(null), 500);
+        setTimeout(() => done(null), 2000);
         try {
           const tx = db.transaction(STORE_NAME, 'readonly');
           const req = tx.objectStore(STORE_NAME).get(key);
@@ -692,6 +703,7 @@
     }
 
     async function loadState() {
+      dbLoadFailed = false;
       let parsedLs = null;
       const ls = localStorage.getItem(MASTER_KEY);
       if (ls) {
@@ -704,7 +716,7 @@
       dbInstance = await openDB();
       let loaded = await idbGet(dbInstance, MASTER_KEY);
 
-      if (!loaded) {
+      if (!loaded && dbInstance) {
         for (const oldKey of LEGACY_KEYS) {
           const legacy = await idbGet(dbInstance, oldKey);
           if (legacy && (Array.isArray(legacy.students) || Array.isArray(legacy.classes))) {
@@ -717,7 +729,6 @@
       if (!loaded && parsedLs) {
         loaded = parsedLs;
       } else if (loaded && parsedLs) {
-        // Preserva o conjunto mais completo caso o localStorage tenha sido limpo ou vice-versa
         if ((!loaded.students || loaded.students.length === 0) && parsedLs.students?.length) loaded.students = parsedLs.students;
         if ((!loaded.teachers || loaded.teachers.length === 0) && parsedLs.teachers?.length) loaded.teachers = parsedLs.teachers;
         if ((!loaded.sermons || loaded.sermons.length === 0) && parsedLs.sermons?.length) loaded.sermons = parsedLs.sermons;
@@ -753,7 +764,10 @@
       }
 
       purgeExpired30Days();
-      await saveState();
+      // Só grava no disco na inicialização se o banco abriu sem falha ou se já havia dados carregados
+      if (!dbLoadFailed || loaded) {
+        await saveState();
+      }
     }
 
     async function saveState() {
@@ -761,14 +775,25 @@
       try {
         localStorage.setItem(MASTER_KEY, JSON.stringify(state));
       } catch (e) {
-        console.warn('Espelho localStorage cheio (dados seguros no IndexedDB).');
+        // Caso os PDFs/imagens ultrapassem 5MB do localStorage, salva uma cópia leve sem anexos pesados
+        try {
+          const slimState = {
+            ...state,
+            notices: (state.notices || []).map(n => ({ ...n, imageData: null })),
+            sermons: (state.sermons || []).map(s => ({ ...s, fileData: null }))
+          };
+          localStorage.setItem(MASTER_KEY, JSON.stringify(slimState));
+        } catch {}
+      }
+      if (!dbInstance) {
+        dbInstance = await openDB();
       }
       if (dbInstance) {
         try {
           await new Promise((resolve) => {
             let done = false;
             const finish = () => { if (!done) { done = true; resolve(); } };
-            setTimeout(finish, 800);
+            setTimeout(finish, 1500);
             const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
             tx.objectStore(STORE_NAME).put(state, MASTER_KEY);
             tx.oncomplete = finish;
