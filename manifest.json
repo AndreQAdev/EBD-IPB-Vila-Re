@@ -1,0 +1,18 @@
+{
+"name": "EBD • Igreja Presbiteriana de Vila Ré",
+"short_name": "EBD Vila Ré",
+"description": "Sistema de Chamada, Estudos e Pregações da Escola Bíblica Dominical - IPB Vila Ré",
+"start_url": "./index.html",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#1B4D3E",
+"theme_color": "#1B4D3E",
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23ffffff'/%3E%3Cg transform='translate(12,10)'%3E%3Cpath d='M18 76 V42 C18 29 38 29 38 42 V76 Z' fill='none' stroke='%231B4D3E' stroke-width='4.5'/%3E%3Cpath d='M43 76 V25 C43 10 66 10 66 25 V76 Z' fill='none' stroke='%231B4D3E' stroke-width='4.5'/%3E%3Cpath d='M18 82 H38 V105' fill='none' stroke='%231B4D3E' stroke-width='4.5'/%3E%3Cpath d='M10 66 Q44 58 75 30 Q52 60 12 72 Z' fill='%23D62828'/%3E%3C/g%3E%3C/svg%3E",
+"sizes": "192x192 512x512",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
