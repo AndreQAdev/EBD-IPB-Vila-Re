@@ -315,9 +315,9 @@
 
   <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30">
-    <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+    <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-5 h-16">
       <button onclick="switchTab('classes')" id="nav-classes" class="flex flex-col items-center justify-center text-ipb-green font-bold">
-        <span class="text-base">📋</span><span class="text-[10px]">Classes</span>
+        <span class="text-base">📋</span><span id="navClassesLabel" class="text-[10px]">Classes</span>
       </button>
       <button onclick="switchTab('estudo')" id="nav-estudo" class="flex flex-col items-center justify-center text-slate-400 font-medium">
         <span class="text-base">📖</span><span class="text-[10px]">Estudos</span>
@@ -985,6 +985,7 @@
       const pendingBanner = document.getElementById('pendingApprovalsBanner');
       const btnSermon = document.getElementById('btnNewSermon');
       const noticeBtns = document.getElementById('noticeActionButtons');
+      const isStudent = session.role === 'student';
 
       if (session.role === 'guest') {
         sub.textContent = 'Acesso Visitante • Toque em Entrar';
@@ -995,6 +996,25 @@
         sub.textContent = `${roleLabels[session.role]} • ${session.name}`;
         icon.textContent = '✅';
         label.textContent = 'Sair';
+      }
+
+      // Oculta aba e painel de relatórios consolidados para alunos
+      const navRel = document.getElementById('nav-relatorios');
+      const navGrid = document.getElementById('bottomNavGrid');
+      const navClassesLabel = document.getElementById('navClassesLabel');
+      const adminReportActions = document.getElementById('adminReportActions');
+
+      if (navRel) navRel.classList.toggle('hidden', isStudent);
+      if (navGrid) {
+        navGrid.classList.toggle('grid-cols-4', isStudent);
+        navGrid.classList.toggle('grid-cols-5', !isStudent);
+      }
+      if (navClassesLabel) navClassesLabel.textContent = isStudent ? 'Frequência' : 'Classes';
+      if (adminReportActions) adminReportActions.classList.toggle('hidden', session.role !== 'admin');
+
+      if (isStudent && activeTab === 'relatorios') {
+        switchTab('classes');
+        return;
       }
 
       adminCard.classList.toggle('hidden', session.role !== 'admin');
@@ -2101,6 +2121,7 @@
     // 11. RELATÓRIOS CONSOLIDADOS & EXPORTAÇÃO
     // =========================================================================
     function renderReports() {
+      if (session.role === 'student') return;
       const dt = getSelectedDate();
       document.getElementById('reportDateLabel').textContent = `Domingo: ${dt.split('-').reverse().join('/')}`;
       const dayAtt = state.attendance[dt] || {};
@@ -2126,6 +2147,7 @@
     }
 
     function buildSummaryText() {
+      if (session.role !== 'admin') return '';
       const dt = getSelectedDate().split('-').reverse().join('/');
       const dayAtt = state.attendance[getSelectedDate()] || {};
       const lines = [`*RELATÓRIO EBD • IPB VILA RÉ (${dt})*`, ''];
@@ -2138,15 +2160,18 @@
     }
 
     function shareReportWhatsApp() {
+      if (session.role !== 'admin') return showToast('Acesso restrito à Superintendência.');
       window.open(`https://wa.me/?text=${encodeURIComponent(buildSummaryText())}`, '_blank');
     }
 
     function sendReportByEmail() {
+      if (session.role !== 'admin') return showToast('Acesso restrito à Superintendência.');
       const to = document.getElementById('adminEmailInput').value;
       window.location.href = `mailto:${to}?subject=${encodeURIComponent('Relatório EBD - IPB Vila Ré')}&body=${encodeURIComponent(buildSummaryText())}`;
     }
 
     function exportCSV() {
+      if (session.role !== 'admin') return showToast('Acesso restrito à Superintendência.');
       const dt = getSelectedDate();
       const dayAtt = state.attendance[dt] || {};
       const rows = ['Classe,Aluno,Tipo,Status'];
@@ -2165,6 +2190,10 @@
     // 12. NAVEGAÇÃO DE ABAS, MODAIS E INICIALIZAÇÃO GARANTIDA
     // =========================================================================
     function switchTab(tab) {
+      if (session.role === 'student' && tab === 'relatorios') {
+        showToast('Acesso aos relatórios consolidados é exclusivo da liderança.');
+        tab = 'classes';
+      }
       activeTab = tab;
       activeClassId = null;
       ['classes', 'chamada', 'estudo', 'pregacoes', 'avisos', 'relatorios'].forEach(t => {
