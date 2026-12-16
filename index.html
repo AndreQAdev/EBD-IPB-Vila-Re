@@ -90,6 +90,17 @@
     </div>
     <p class="text-[11px] text-emerald-200/80 text-center max-w-xs leading-relaxed">"Habite, ricamente, em vós a palavra de Cristo; instruí-vos e aconselhai-vos mutuamente em toda a sabedoria..." Cl 3:16</p>
   </div>
+  <script>
+    // Desbloqueio independente: garante que a splashScreen sempre feche em até 2,2s no celular
+    setTimeout(function () {
+      var s = document.getElementById('splashScreen');
+      if (s) {
+        s.style.opacity = '0';
+        s.style.pointerEvents = 'none';
+        setTimeout(function () { s.style.display = 'none'; }, 350);
+      }
+    }, 2200);
+  </script>
 
   <!-- ======================================================================= -->
   <!-- CABEÇALHO SUPERIOR FIXO                                                 -->
