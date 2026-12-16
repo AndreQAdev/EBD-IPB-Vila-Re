@@ -647,15 +647,80 @@
     }
 
     function syncClassTeacherSummary(cls) {
-      const list = cls.teachersList || [];
-      cls.teacher = list.length ? list.map(t => t.name).join(' & ') : 'Sem professor definido';
+      const list = [...(cls.teachersList || [])].sort((a, b) =>
+        (a.name || '').localeCompare(b.name || '', 'pt-BR', { sensitivity: 'base' })
+      );
+      cls.teachersList = list;
+      cls.teacher = list.length ? list.map(t => t.name).join(' • ') : 'Sem professor definido';
       if (list.length > 0 && list[0].pin) cls.pin = list[0].pin;
+    }
+
+    function formatBirthdayDayMonth(bday) {
+      if (!bday) return '';
+      const clean = String(bday).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+        return `${clean.slice(8, 10)}/${clean.slice(5, 7)}`;
+      }
+      if (/^\d{2}-\d{2}$/.test(clean)) {
+        return `${clean.slice(3, 5)}/${clean.slice(0, 2)}`;
+      }
+      if (/^\d{2}\/\d{2}$/.test(clean)) {
+        return clean;
+      }
+      return '';
+    }
+
+    function buildDayMonthSelects(prefix) {
+      const days = Array.from({ length: 31 }, (_, i) => {
+        const d = String(i + 1).padStart(2, '0');
+        return `<option value="${d}">${d}</option>`;
+      }).join('');
+      const months = [
+        ['01', 'Janeiro'], ['02', 'Fevereiro'], ['03', 'Março'], ['04', 'Abril'],
+        ['05', 'Maio'], ['06', 'Junho'], ['07', 'Julho'], ['08', 'Agosto'],
+        ['09', 'Setembro'], ['10', 'Outubro'], ['11', 'Novembro'], ['12', 'Dezembro']
+      ].map(([m, label]) => `<option value="${m}">${label}</option>`).join('');
+      return `
+        <div class="grid grid-cols-2 gap-1.5">
+          <select id="${prefix}Day" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="">Dia</option>${days}
+          </select>
+          <select id="${prefix}Month" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="">Mês</option>${months}
+          </select>
+        </div>
+      `;
+    }
+
+    function readDayMonthSelects(prefix) {
+      const d = document.getElementById(`${prefix}Day`)?.value || '';
+      const m = document.getElementById(`${prefix}Month`)?.value || '';
+      if (!d || !m) return '';
+      return `${m}-${d}`;
+    }
+
+    function getOwnCurrentPin() {
+      if (session.role === 'student') {
+        const stu = state.students.find(s => s.id === session.studentId);
+        return stu?.pin || '••••';
+      }
+      if (session.role === 'teacher') {
+        const cls = state.classes.find(c => c.id === session.classId);
+        const tObj = (cls?.teachersList || []).find(t => t.id === session.teacherId) || (cls?.teachersList || [])[0];
+        return tObj?.pin || cls?.pin || '••••';
+      }
+      return '••••';
     }
 
     function mergeSavedState(saved) {
       if (!saved || typeof saved !== 'object') return;
       if (Array.isArray(saved.classes) && saved.classes.length > 0) state.classes = saved.classes;
-      if (Array.isArray(saved.students)) state.students = saved.students;
+      if (Array.isArray(saved.students)) {
+        state.students = saved.students.map(s => ({
+          ...s,
+          birthday: normalizeBirthdayStorage(s.birthday)
+        }));
+      }
       if (saved.attendance && typeof saved.attendance === 'object') state.attendance = saved.attendance;
       if (saved.lessons && typeof saved.lessons === 'object') state.lessons = saved.lessons;
       if (Array.isArray(saved.sermons)) state.sermons = saved.sermons;
@@ -668,6 +733,14 @@
         try { localStorage.setItem(INSTALL_AUTH_KEY, '1'); } catch {}
       }
       normalizeClassesTeachers();
+    }
+
+    function normalizeBirthdayStorage(bday) {
+      if (!bday) return '';
+      const clean = String(bday).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return `${clean.slice(5, 7)}-${clean.slice(8, 10)}`;
+      if (/^\d{2}\/\d{2}$/.test(clean)) return `${clean.slice(3, 5)}-${clean.slice(0, 2)}`;
+      return clean;
     }
 
     function purgeExpiredItems() {
@@ -861,6 +934,7 @@
       checkSessionTimeout();
       if (session.role !== 'guest') {
         const canChangeOwnPin = session.role === 'teacher' || session.role === 'student';
+        const ownPin = canChangeOwnPin ? getOwnCurrentPin() : '';
         openModal(`
           <div class="space-y-3.5">
             <div class="flex justify-between items-center">
@@ -870,6 +944,7 @@
             <div class="bg-ipb-light border border-emerald-200 rounded-2xl p-3.5 space-y-1">
               <p class="text-xs font-extrabold text-ipb-green uppercase">${getSessionRoleDisplay()}</p>
               <p class="text-base font-extrabold text-slate-800">${session.name}</p>
+              ${canChangeOwnPin ? `<p class="text-xs font-bold text-slate-700 pt-1">🔑 Meu PIN atual: <span class="bg-white px-2 py-0.5 rounded border border-emerald-200 text-ipb-green tracking-widest">${ownPin}</span></p>` : ''}
               <p class="text-[10px] text-slate-500">⏱️ Timeout automático após 5 min sem atividade</p>
             </div>
             ${canChangeOwnPin ? `
@@ -1126,7 +1201,7 @@
       if (todayLabel) todayLabel.textContent = `${dd}/${mm}`;
 
       const studentBdays = (state.students || [])
-        .filter(s => s.birthday && s.birthday.slice(5, 10) === `${mm}-${dd}`)
+        .filter(s => formatBirthdayDayMonth(s.birthday) === `${dd}/${mm}`)
         .map(s => {
           const cls = state.classes.find(c => c.id === s.classId);
           return `<div class="font-bold text-amber-950">🎉 ${s.name} <span class="font-normal text-amber-800">(${cls ? cls.name : 'Aluno'})</span></div>`;
@@ -1135,7 +1210,7 @@
       const teacherBdays = [];
       (state.classes || []).forEach(c => {
         (c.teachersList || []).forEach(t => {
-          if (t.birthday && t.birthday.slice(5, 10) === `${mm}-${dd}`) {
+          if (formatBirthdayDayMonth(t.birthday) === `${dd}/${mm}`) {
             teacherBdays.push(`<div class="font-bold text-amber-950">🎉 ${t.name} <span class="font-normal text-amber-800">(Prof. • ${c.name})</span></div>`);
           }
         });
@@ -1199,17 +1274,23 @@
         const stus = state.students.filter(s => s.classId === c.id);
         const pres = stus.filter(s => dayAtt[s.id] === 'P').length;
         const myClass = session.role === 'teacher' && session.classId === c.id;
+        const sortedTeachers = [...(c.teachersList || [])].sort((a, b) =>
+          (a.name || '').localeCompare(b.name || '', 'pt-BR', { sensitivity: 'base' })
+        );
+        const teachersHtml = sortedTeachers.length
+          ? `<ul class="mt-1.5 space-y-0.5 text-[11px] text-slate-600">${sortedTeachers.map(t => `<li class="flex items-center gap-1.5 truncate"><span class="w-1.5 h-1.5 rounded-full bg-ipb-accent shrink-0"></span><span class="truncate">${t.name}</span></li>`).join('')}</ul>`
+          : `<p class="text-[11px] text-slate-400 italic mt-1">Sem professor definido</p>`;
         return `
-          <div onclick="openClass('${c.id}')" class="bg-white p-3.5 rounded-2xl shadow-sm border ${myClass ? 'border-emerald-400 ring-2 ring-emerald-100' : 'border-slate-100'} flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition">
-            <div class="min-w-0">
+          <div onclick="openClass('${c.id}')" class="bg-white p-3.5 rounded-2xl shadow-sm border ${myClass ? 'border-emerald-400 ring-2 ring-emerald-100' : 'border-slate-100'} flex items-start justify-between gap-2 cursor-pointer active:scale-[0.99] transition">
+            <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-ipb-light text-ipb-green">${c.age}</span>
                 ${myClass ? '<span class="text-[9px] font-extrabold uppercase bg-ipb-green text-white px-1.5 py-0.5 rounded">Sua Classe</span>' : ''}
               </div>
               <h3 class="text-sm font-extrabold text-slate-800 mt-1 truncate">${c.name}</h3>
-              <p class="text-[11px] text-slate-500 truncate">${c.teacher}</p>
+              ${teachersHtml}
             </div>
-            <div class="text-right shrink-0">
+            <div class="text-right shrink-0 pt-1">
               <span class="text-sm font-extrabold text-ipb-green">${pres}/${stus.length}</span>
               <p class="text-[10px] text-slate-400">Abrir →</p>
             </div>
@@ -1232,33 +1313,38 @@
             <h3 class="text-base font-extrabold text-slate-800">🔑 Professores & Senhas (Admin)</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <p class="text-[11px] text-slate-500">Cadastre professores com aniversário e PIN individual, ou redefina senhas perdidas:</p>
+          <p class="text-[11px] text-slate-500">Cadastre professores com aniversário (dia/mês) e PIN individual. Após salvo, o PIN fica oculto por segurança:</p>
           <div class="space-y-3 max-h-80 overflow-y-auto pr-1">
             ${state.classes.map(c => {
-              const tList = c.teachersList || [];
+              const tList = [...(c.teachersList || [])].sort((a, b) =>
+                (a.name || '').localeCompare(b.name || '', 'pt-BR', { sensitivity: 'base' })
+              );
               return `
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
                   <p class="text-xs font-extrabold text-ipb-green">${c.name}</p>
                   <div class="space-y-1.5">
-                    ${tList.map((t, idx) => `
+                    ${tList.map((t) => {
+                      const origIdx = (c.teachersList || []).findIndex(item => item.id === t.id);
+                      const bdayFmt = formatBirthdayDayMonth(t.birthday);
+                      return `
                       <div class="bg-white p-2 rounded-lg border border-slate-200 space-y-1">
                         <div class="flex items-center justify-between gap-1.5">
                           <span class="text-xs font-bold text-slate-800 truncate">${t.name}</span>
                           <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="adminResetTeacherPin('${c.id}', ${idx})" title="Resetar PIN" class="bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded text-[10px] font-bold">🔄 Reset PIN</button>
-                            <button onclick="confirmDeleteTeacherModal('${c.id}', ${idx}, 'manager')" title="Excluir professor" class="bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded text-[10px] font-bold">🗑️ Excluir</button>
+                            <button onclick="adminResetTeacherPin('${c.id}', ${origIdx})" title="Resetar PIN" class="bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded text-[10px] font-bold">🔄 Reset PIN</button>
+                            <button onclick="confirmDeleteTeacherModal('${c.id}', ${origIdx}, 'manager')" title="Excluir professor" class="bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded text-[10px] font-bold">🗑️ Excluir</button>
                           </div>
                         </div>
-                        <p class="text-[10px] text-slate-500">PIN: <b class="text-ipb-green">${t.pin}</b> ${t.birthday ? '• Aniversário: ' + t.birthday.split('-').reverse().join('/') : '• Sem aniversário'}</p>
+                        <p class="text-[10px] text-slate-500">PIN: <b class="text-slate-600">••••</b> (privado) ${bdayFmt ? '• Aniversário: ' + bdayFmt : ''}</p>
                       </div>
-                    `).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhum professor vinculado.</p>'}
+                    `;
+                    }).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhum professor vinculado.</p>'}
                   </div>
                   <div class="pt-1 border-t border-slate-200/70 space-y-1.5">
                     <input type="text" id="newTName_${c.id}" placeholder="Nome do(a) novo(a) professor(a)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-                    <div class="grid grid-cols-2 gap-1.5">
-                      <input type="date" id="newTBday_${c.id}" title="Data de Aniversário" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-                      <input type="text" inputmode="numeric" maxlength="4" id="newTPin_${c.id}" placeholder="PIN (4 díg.)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
-                    </div>
+                    <label class="block text-[10px] font-bold text-slate-500">Aniversário (Dia e Mês):</label>
+                    ${buildDayMonthSelects(`newTBday_${c.id}_`)}
+                    <input type="text" inputmode="numeric" maxlength="4" id="newTPin_${c.id}" placeholder="PIN Inicial (4 dígitos)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
                     <button onclick="promptAddTeacher('${c.id}', 'manager')" class="w-full bg-ipb-green text-white text-[11px] font-bold py-1.5 rounded-lg">+ Cadastrar Professor(a)</button>
                   </div>
                 </div>
@@ -1275,7 +1361,7 @@
       const cls = state.classes.find(c => c.id === classId);
       const prefix = returnTo === 'class' ? 'clsNewT' : 'newT';
       const name = (document.getElementById(`${prefix}Name_${classId}`)?.value || '').trim();
-      const birthday = document.getElementById(`${prefix}Bday_${classId}`)?.value || '';
+      const birthday = readDayMonthSelects(`${prefix}Bday_${classId}_`);
       const pin = (document.getElementById(`${prefix}Pin_${classId}`)?.value || '').trim() || String(Math.floor(1000 + Math.random() * 9000));
 
       if (!cls || !name) return showToast('Informe o nome do(a) professor(a).');
@@ -1453,15 +1539,13 @@
           <input type="text" id="newClsName" placeholder="Nome da Classe (ex: Jovens Casais)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
           <input type="text" id="newClsAge" placeholder="Faixa Etária (ex: 25 a 35 anos)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           <input type="text" id="newClsTeacher" placeholder="Professor(a) Responsável" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500 mb-1">Aniversário Prof.</label>
-              <input type="date" id="newClsTeacherBday" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500 mb-1">PIN Professor (4 díg.)</label>
-              <input type="text" inputmode="numeric" maxlength="4" id="newClsPin" placeholder="Ex: 1010" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Aniversário do(a) Professor(a) (Dia e Mês)</label>
+            ${buildDayMonthSelects('newClsTeacherBday_')}
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">PIN Professor (4 dígitos)</label>
+            <input type="text" inputmode="numeric" maxlength="4" id="newClsPin" placeholder="Ex: 1010" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
           </div>
           ${!unlocked ? `<input type="password" inputmode="numeric" id="structPwdInput" placeholder="Senha Estrutural" class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-300 text-xs font-bold text-center" />` : ''}
           <button onclick="createNewClass()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Criar Classe</button>
@@ -1477,7 +1561,7 @@
       const name = (document.getElementById('newClsName')?.value || '').trim();
       const age = (document.getElementById('newClsAge')?.value || '').trim() || 'Geral';
       const teacher = (document.getElementById('newClsTeacher')?.value || '').trim() || 'Equipe Docente';
-      const bday = document.getElementById('newClsTeacherBday')?.value || '';
+      const bday = readDayMonthSelects('newClsTeacherBday_');
       const pin = (document.getElementById('newClsPin')?.value || '').trim() || '1010';
       if (!name) return showToast('Informe o nome da classe.');
 
@@ -1489,6 +1573,7 @@
         pin,
         teachersList: [{ id: 't_' + Date.now(), name: teacher, birthday: bday, pin }]
       };
+      syncClassTeacherSummary(newCls);
       state.classes.push(newCls);
       await saveState();
       closeModal();
@@ -1502,7 +1587,9 @@
       }
       const cls = state.classes.find(c => c.id === activeClassId);
       if (!cls) return;
-      const tList = cls.teachersList || [];
+      const tList = [...(cls.teachersList || [])].sort((a, b) =>
+        (a.name || '').localeCompare(b.name || '', 'pt-BR', { sensitivity: 'base' })
+      );
       const classStudents = state.students.filter(s => s.classId === cls.id);
       const unlocked = isStructuralUnlocked();
 
@@ -1524,25 +1611,28 @@
           <div class="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
             <p class="text-[11px] font-extrabold uppercase text-ipb-green">👩‍🏫 Professores desta Sala (${tList.length})</p>
             <div class="space-y-1.5">
-              ${tList.map((t, idx) => `
+              ${tList.map((t) => {
+                const origIdx = (cls.teachersList || []).findIndex(item => item.id === t.id);
+                const bdayFmt = formatBirthdayDayMonth(t.birthday);
+                return `
                 <div class="bg-white p-2 rounded-lg border border-slate-200 space-y-1">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-slate-800 truncate">${t.name}</span>
                     <div class="flex items-center gap-1 shrink-0">
-                      <button onclick="adminResetTeacherPin('${cls.id}', ${idx})" class="text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded text-[10px] font-bold">🔄 PIN</button>
-                      <button onclick="confirmDeleteTeacherModal('${cls.id}', ${idx}, 'class')" class="text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded text-[10px] font-bold">🗑️ Excluir</button>
+                      <button onclick="adminResetTeacherPin('${cls.id}', ${origIdx})" class="text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded text-[10px] font-bold">🔄 PIN</button>
+                      <button onclick="confirmDeleteTeacherModal('${cls.id}', ${origIdx}, 'class')" class="text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded text-[10px] font-bold">🗑️ Excluir</button>
                     </div>
                   </div>
-                  <p class="text-[10px] text-slate-500">PIN: <b>${t.pin}</b> ${t.birthday ? '• Nasc: ' + t.birthday.split('-').reverse().join('/') : ''}</p>
+                  <p class="text-[10px] text-slate-500">PIN: <b>••••</b> ${bdayFmt ? '• Aniversário: ' + bdayFmt : ''}</p>
                 </div>
-              `).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhum professor cadastrado.</p>'}
+              `;
+              }).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhum professor cadastrado.</p>'}
             </div>
             <div class="pt-1 border-t border-slate-200 space-y-1.5">
               <input type="text" id="clsNewTName_${cls.id}" placeholder="Nome do(a) novo(a) professor(a)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-              <div class="grid grid-cols-2 gap-1.5">
-                <input type="date" id="clsNewTBday_${cls.id}" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-                <input type="text" inputmode="numeric" maxlength="4" id="clsNewTPin_${cls.id}" placeholder="PIN (4 díg.)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
-              </div>
+              <label class="block text-[10px] font-bold text-slate-500">Aniversário (Dia e Mês):</label>
+              ${buildDayMonthSelects(`clsNewTBday_${cls.id}_`)}
+              <input type="text" inputmode="numeric" maxlength="4" id="clsNewTPin_${cls.id}" placeholder="PIN Inicial (4 dígitos)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
               <button onclick="promptAddTeacher('${cls.id}', 'class')" class="w-full bg-ipb-green text-white text-xs font-bold py-2 rounded-lg">+ Cadastrar Professor(a)</button>
             </div>
           </div>
@@ -1553,18 +1643,21 @@
               <button onclick="openAddStudentModal()" class="text-[11px] font-bold text-ipb-green bg-emerald-100 px-2.5 py-1 rounded-lg">+ Novo Aluno</button>
             </div>
             <div class="space-y-1.5 max-h-40 overflow-y-auto">
-              ${classStudents.map(s => `
+              ${classStudents.map(s => {
+                const bdayFmt = formatBirthdayDayMonth(s.birthday);
+                return `
                 <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
                   <div class="min-w-0">
                     <p class="text-xs font-semibold text-slate-700 truncate">${s.name}</p>
-                    <p class="text-[9px] text-slate-400">PIN: ${s.pin}</p>
+                    <p class="text-[9px] text-slate-400">PIN: •••• ${bdayFmt ? '• Aniv: ' + bdayFmt : ''}</p>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     <button onclick="adminResetStudentPin('${s.id}')" class="text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded text-[10px] font-bold">🔄 PIN</button>
                     <button onclick="confirmDeleteStudent('${s.id}')" class="text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded text-[10px] font-bold">🗑️</button>
                   </div>
                 </div>
-              `).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhum aluno cadastrado.</p>'}
+              `;
+              }).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhum aluno cadastrado.</p>'}
             </div>
           </div>
         </div>
@@ -1655,7 +1748,12 @@
 
       document.getElementById('classAgeBadge').textContent = cls.age;
       document.getElementById('activeClassName').textContent = cls.name;
-      document.getElementById('activeClassTeacher').textContent = cls.teacher;
+      const sortedTeachers = [...(cls.teachersList || [])].sort((a, b) =>
+        (a.name || '').localeCompare(b.name || '', 'pt-BR', { sensitivity: 'base' })
+      );
+      document.getElementById('activeClassTeacher').innerHTML = sortedTeachers.length
+        ? `<ul class="mt-1 space-y-0.5 text-xs text-slate-600">${sortedTeachers.map(t => `<li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-ipb-accent"></span><span>${t.name}</span></li>`).join('')}</ul>`
+        : 'Sem professor definido';
 
       document.getElementById('btnEditClassStructure').classList.toggle('hidden', !isAdmin);
       document.getElementById('btnOpenLessonModal').classList.toggle('hidden', !editable);
@@ -1690,6 +1788,7 @@
       document.getElementById('studentsAttendanceList').innerHTML = stus.map(s => {
         const isPresent = dayAtt[s.id] === 'P';
         const isVis = s.type === 'visitante';
+        const bdayFmt = formatBirthdayDayMonth(s.birthday);
         return `
           <div class="bg-white p-3 rounded-2xl shadow-sm border ${isPresent ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-100'} flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
@@ -1697,7 +1796,7 @@
                 <p class="text-xs font-extrabold text-slate-800 truncate">${s.name}</p>
                 ${isVis ? '<span class="text-[9px] font-extrabold uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">Visitante</span>' : ''}
               </div>
-              <p class="text-[10px] text-slate-400">PIN: ${s.pin || '----'} ${s.birthday ? '• Nasc: ' + s.birthday.split('-').reverse().join('/') : ''}</p>
+              <p class="text-[10px] text-slate-400">PIN: •••• ${bdayFmt ? '• Aniversário: ' + bdayFmt : ''}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${isAdmin ? `<button onclick="adminResetStudentPin('${s.id}')" title="Resetar PIN do aluno" class="bg-amber-50 text-amber-800 px-2 py-2 rounded-xl text-[11px] font-bold">🔄</button>` : ''}
@@ -1778,10 +1877,10 @@
             </div>
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1">Data de Nascimento (Aniversário)</label>
-            <input type="date" id="stuBdayInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Aniversário (Dia e Mês)</label>
+            ${buildDayMonthSelects('stuBday_')}
           </div>
-          <p class="text-[10px] text-slate-400">🔒 Em conformidade com a LGPD, não coletamos telefone/WhatsApp.</p>
+          <p class="text-[10px] text-slate-400">🔒 Em conformidade com a LGPD, não coletamos telefone nem ano de nascimento. Após salvo, o PIN fica visível apenas para o usuário.</p>
           <button onclick="saveNewStudent()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Salvar Cadastro</button>
         </div>
       `);
@@ -1792,7 +1891,7 @@
       const name = (document.getElementById('stuNameInput')?.value || '').trim();
       const type = document.getElementById('stuTypeInput')?.value || 'matriculado';
       const pin = (document.getElementById('stuPinInput')?.value || '').trim() || String(Math.floor(1000 + Math.random() * 9000));
-      const birthday = document.getElementById('stuBdayInput')?.value || '';
+      const birthday = readDayMonthSelects('stuBday_');
       if (!name) return showToast('Informe o nome do aluno.');
 
       const newId = 's_' + Date.now();
@@ -1805,7 +1904,7 @@
       await saveState();
       closeModal();
       renderClassAttendance();
-      showToast(`${name} cadastrado(a) e marcado(a) presente!`);
+      showToast(`${name} cadastrado(a) com PIN privado!`);
     }
 
     function confirmDeleteStudent(studentId) {
