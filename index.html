@@ -206,8 +206,9 @@
             </div>
           </div>
           <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold text-slate-600">Backup de Segurança:</span>
-            <div class="flex gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-600">Backup & Sistema:</span>
+            <div class="flex gap-1.5 flex-wrap justify-end">
+              <button onclick="openMaintenanceSettingsModal()" id="btnMaintenanceToggle" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">🛠️ Manutenção</button>
               <button onclick="exportFullBackup()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">📥 Exportar</button>
               <label class="px-2.5 py-1 rounded-lg bg-emerald-50 text-ipb-green border border-emerald-200 text-[10px] font-bold cursor-pointer">
                 📤 Restaurar <input type="file" accept=".json" class="hidden" onchange="importFullBackup(event)" />
@@ -379,43 +380,26 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- BARRA DE NAVEGAÇÃO INFERIOR (7 ABAS COMPLETAS)                          -->
+  <!-- TELA DE MANUTENÇÃO DO SISTEMA (EXIBIDA QUANDO ATIVADA PELO ADMIN)       -->
   <!-- ======================================================================= -->
-  <nav class="bottom-nav fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 shadow-lg">
-    <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-7 h-16">
-      <button onclick="switchTab('classes')" id="nav-classes" class="flex flex-col items-center justify-center text-ipb-green font-bold">
-        <span class="text-sm">📋</span><span id="navClassesLabel" class="text-[9px] leading-tight">Classes</span>
-      </button>
-      <button onclick="switchTab('estudo')" id="nav-estudo" class="flex flex-col items-center justify-center text-slate-400 font-medium">
-        <span class="text-sm">📖</span><span class="text-[9px] leading-tight">Estudos</span>
-      </button>
-      <button onclick="switchTab('pregacoes')" id="nav-pregacoes" class="flex flex-col items-center justify-center text-slate-400 font-medium">
-        <span class="text-sm">🎙️</span><span class="text-[9px] leading-tight">Pregações</span>
-      </button>
-      <button onclick="switchTab('forum')" id="nav-forum" class="flex flex-col items-center justify-center text-slate-400 font-medium">
-        <span class="text-sm">💬</span><span class="text-[9px]">Fórum</span>
-      </button>
-      <button onclick="switchTab('dicas')" id="nav-dicas" class="flex flex-col items-center justify-center text-slate-400 font-medium leading-tight">
-        <span class="text-sm">📚</span><span class="text-[8.5px]">Dicas Teol.</span>
-      </button>
-      <button onclick="switchTab('avisos')" id="nav-avisos" class="flex flex-col items-center justify-center text-slate-400 font-medium relative">
-        <span id="noticeDot" class="hidden absolute top-2 right-2 w-2 h-2 bg-ipb-red rounded-full"></span>
-        <span class="text-sm">📢</span><span class="text-[9px] leading-tight">Avisos</span>
-      </button>
-      <button onclick="switchTab('relatorios')" id="nav-relatorios" class="flex flex-col items-center justify-center text-slate-400 font-medium">
-        <span class="text-sm">📊</span><span class="text-[9px] leading-tight">Relatório</span>
-      </button>
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-[#12352A] via-[#1B4D3E] to-[#12352A] text-white flex items-center justify-center p-5">
+    <div class="bg-white text-slate-800 w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-4">
+      <div class="w-16 h-16 bg-amber-100 text-amber-700 rounded-2xl mx-auto flex items-center justify-center text-3xl shadow-inner">
+        🛠️
+      </div>
+      <div>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">EBD • IPB Vila Ré</span>
+        <h2 class="text-lg font-extrabold text-slate-800 mt-2">Aplicativo em Manutenção</h2>
+        <p id="maintenanceOverlayMessage" class="text-xs text-slate-600 mt-2 leading-relaxed">Estamos realizando melhorias e atualizações na Escola Bíblica Dominical. Voltaremos em breve!</p>
+        <p id="maintenanceOverlayEta" class="hidden text-[11px] font-bold text-ipb-green bg-ipb-light px-3 py-1.5 rounded-xl mt-2.5"></p>
+      </div>
+      <div class="pt-2 border-t border-slate-100">
+        <button onclick="openAuthModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition">
+          🛡️ Acesso Superintendência
+        </button>
+      </div>
     </div>
-  </nav>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL GENÉRICO & TOAST DE NOTIFICAÇÃO                                   -->
-  <!-- ======================================================================= -->
-  <div id="modalBackdrop" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
-    <div id="modalContent" class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[88dvh] overflow-y-auto space-y-4"></div>
   </div>
-
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-[90vw]"></div>
 
   <!-- ======================================================================= -->
   <!-- BLOQUEIO DE AUTORIZAÇÃO DO APARELHO (PIN DE INSTALAÇÃO 1864)            -->
@@ -455,112 +439,15 @@
     const TIMEOUT_5_MIN_MS = 5 * 60 * 1000;
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    let structuralUnlockedUntil = 0;
-
-    function isStructuralUnlocked() {
-      return Date.now() < structuralUnlockedUntil;
-    }
-
-    function checkAndUnlockStructural(pwd) {
-      if (isStructuralUnlocked()) {
-        structuralUnlockedUntil = Date.now() + TIMEOUT_5_MIN_MS;
-        return true;
-      }
-      if (String(pwd || '').trim() === STRUCTURAL_PASSWORD) {
-        structuralUnlockedUntil = Date.now() + TIMEOUT_5_MIN_MS;
-        return true;
-      }
-      return false;
-    }
-
-    let dbInstance = null;
-    let persistenceBlocked = false;
-    let activeTab = 'classes';
-    let activeClassId = null;
-    let activeTipFilter = 'all';
-    let session = { role: 'guest', name: 'Visitante', classId: null, studentId: null, teacherId: null, expiresAt: 0 };
-
-    const DEFAULT_STATE = {
-      classes: [
-        { id: 'c1', name: 'Berçário & Maternal', age: '0 a 3 anos', teacher: 'Profª. Ana Paula', pin: '1001', teachersList: [{ id: 't_1', name: 'Profª. Ana Paula', birthday: '1989-04-18', pin: '1001' }] },
-        { id: 'c2', name: 'Primários', age: '4 a 6 anos', teacher: 'Profª. Beatriz & Profª. Clara', pin: '1002', teachersList: [{ id: 't_2a', name: 'Profª. Beatriz', birthday: '1992-07-11', pin: '1002' }, { id: 't_2b', name: 'Profª. Clara', birthday: '1995-10-25', pin: '1012' }] },
-        { id: 'c3', name: 'Juniores', age: '7 a 10 anos', teacher: 'Prof. Daniel & Profª. Ester', pin: '1003', teachersList: [{ id: 't_3a', name: 'Prof. Daniel', birthday: '1987-02-09', pin: '1003' }, { id: 't_3b', name: 'Profª. Ester', birthday: '1990-08-14', pin: '1013' }] },
-        { id: 'c4', name: 'Intermediários', age: '11 a 14 anos', teacher: 'Prof. Filipe & Profª. Gabriela', pin: '1004', teachersList: [{ id: 't_4a', name: 'Prof. Filipe', birthday: '1991-06-03', pin: '1004' }, { id: 't_4b', name: 'Profª. Gabriela', birthday: '1993-12-19', pin: '1014' }] },
-        { id: 'c5', name: 'Jovens (UMP)', age: '15 a 24 anos', teacher: 'Presb. Henrique & Diác. Lucas', pin: '1005', teachersList: [{ id: 't_5a', name: 'Presb. Henrique', birthday: '1984-05-22', pin: '1005' }, { id: 't_5b', name: 'Diác. Lucas', birthday: '1994-09-30', pin: '1015' }] },
-        { id: 'c6', name: 'Adultos • Doutrina', age: '25+ anos', teacher: 'Rev. Carlos Eduardo', pin: '1006', teachersList: [{ id: 't_6', name: 'Rev. Carlos Eduardo', birthday: '1978-03-15', pin: '1006' }] },
-        { id: 'c7', name: 'Adultos • Panorama Bíblico', age: '25+ anos', teacher: 'Presb. Marcos Antônio', pin: '1007', teachersList: [{ id: 't_7', name: 'Presb. Marcos Antônio', birthday: '1975-11-08', pin: '1007' }] },
-        { id: 'c8', name: 'Catecúmenos', age: 'Novos Convertidos', teacher: 'Presb. Roberto & Presb. Tiago', pin: '1008', teachersList: [{ id: 't_8a', name: 'Presb. Roberto', birthday: '1980-01-27', pin: '1008' }, { id: 't_8b', name: 'Presb. Tiago', birthday: '1983-07-04', pin: '1018' }] },
-        { id: 'c9', name: 'Casais & Família Cristã', age: 'Casais', teacher: 'Presb. Samuel & Profª. Ruth', pin: '1009', teachersList: [{ id: 't_9a', name: 'Presb. Samuel', birthday: '1981-10-12', pin: '1009' }, { id: 't_9b', name: 'Profª. Ruth', birthday: '1982-04-29', pin: '1019' }] }
-      ],
-      students: [
-        { id: 's1', classId: 'c1', name: 'Davi Lucca Martins', type: 'matriculado', birthday: '2023-05-14', pin: '2001' },
-        { id: 's2', classId: 'c2', name: 'Helena Sophia Costa', type: 'matriculado', birthday: '2020-08-22', pin: '2002' },
-        { id: 's3', classId: 'c3', name: 'Pedro Henrique Almeida', type: 'matriculado', birthday: '2017-03-10', pin: '2003' },
-        { id: 's4', classId: 'c4', name: 'Rebeca Oliveira Santos', type: 'matriculado', birthday: '2013-11-05', pin: '2004' },
-        { id: 's5', classId: 'c5', name: 'Gabriel Ferreira Lima', type: 'matriculado', birthday: '2005-07-19', pin: '2005' },
-        { id: 's6', classId: 'c6', name: 'André Queiroz', type: 'matriculado', birthday: '1988-09-12', pin: '2006' },
-        { id: 's7', classId: 'c7', name: 'Mariana Souza', type: 'matriculado', birthday: '1985-04-02', pin: '2007' },
-        { id: 's8', classId: 'c8', name: 'Lucas Mendes', type: 'matriculado', birthday: '1999-12-15', pin: '2008' },
-        { id: 's9', classId: 'c9', name: 'Paulo & Sara Nogueira', type: 'matriculado', birthday: '1990-06-30', pin: '2009' }
-      ],
-      attendance: {},
-      lessons: {},
-      sermons: [],
-      notices: [
-        {
-          id: 'not_welcome',
-          title: 'Bem-vindos à Escola Bíblica Dominical!',
-          body: 'Todos os domingos às 09h00 na Igreja Presbiteriana de Vila Ré. Traga sua Bíblia e participe de uma de nossas classes!',
-          isFolderOnly: false,
-          author: 'Superintendência EBD',
-          createdAt: Date.now()
-        }
-      ],
-      forumQuestions: [
-        {
-          id: 'fq_init_1',
-          author: 'Superintendência EBD',
-          roleLabel: 'Superintendência',
-          classTag: 'Geral / Congregação',
-          question: 'Bem-vindos ao Fórum da EBD! Qual lição ou passagem bíblica mais edificou sua vida neste trimestre?',
-          createdAt: Date.now(),
-          replies: []
-        }
-      ],
-      tips: [
-        {
-          id: 'tip_1',
-          category: 'livro',
-          title: 'O Conhecimento de Deus',
-          authorOrArtist: 'J. I. Packer',
-          description: 'Um clássico indispensável da teologia reformada para compreender o caráter de Deus e a vida cristã.',
-          link: '',
-          recommendedBy: 'Superintendência EBD',
-          createdAt: Date.now()
-        },
-        {
-          id: 'tip_2',
-          category: 'artigo',
-          title: 'Breve Catecismo de Westminster (Estudo Devocional)',
-          authorOrArtist: 'Assembleia de Westminster',
-          description: 'Excelente guia de perguntas e respostas bíblicas para leitura em família durante a semana.',
-          link: '',
-          recommendedBy: 'Superintendência EBD',
-          createdAt: Date.now()
-        },
-        {
-          id: 'tip_3',
-          category: 'musica',
-          title: 'Castelo Forte é Nosso Deus (Hino 155 - Novo Cântico)',
-          authorOrArtist: 'Martinho Lutero • Hinário Novo Cântico IPB',
-          description: 'Hino histórico da Reforma Protestante inspirado no Salmo 46.',
-          link: '',
-          recommendedBy: 'Superintendência EBD',
-          createdAt: Date.now()
-        }
-      ],
+    // Configuração padrão de manutenção (pode ser ativada pelo Admin no painel ou aqui no código)
+    const DEFAULT_MAINTENANCE = {
+      enabled: false,
+      message: 'Estamos realizando melhorias e atualizações na Escola Bíblica Dominical. Voltaremos em breve!',
+      eta: ''
+    };
       pendingApprovals: [],
-      deviceAuthorized: false
+      deviceAuthorized: false,
+      maintenance: { ...DEFAULT_MAINTENANCE }
     };
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -728,6 +615,9 @@
       if (Array.isArray(saved.forumQuestions) && saved.forumQuestions.length > 0) state.forumQuestions = saved.forumQuestions;
       if (Array.isArray(saved.tips) && saved.tips.length > 0) state.tips = saved.tips;
       if (Array.isArray(saved.pendingApprovals)) state.pendingApprovals = saved.pendingApprovals;
+      if (saved.maintenance && typeof saved.maintenance === 'object') {
+        state.maintenance = { ...DEFAULT_MAINTENANCE, ...saved.maintenance };
+      }
       if (saved.deviceAuthorized) {
         state.deviceAuthorized = true;
         try { localStorage.setItem(INSTALL_AUTH_KEY, '1'); } catch {}
@@ -1157,6 +1047,15 @@
       }
 
       document.getElementById('adminGovernanceCard')?.classList.toggle('hidden', !isAdmin);
+      const maintBtn = document.getElementById('btnMaintenanceToggle');
+      if (maintBtn) {
+        const isMaintOn = Boolean(state.maintenance?.enabled);
+        maintBtn.textContent = isMaintOn ? '🔴 Manutenção ATIVA' : '🛠️ Manutenção';
+        maintBtn.className = isMaintOn
+          ? 'px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold animate-pulse'
+          : 'px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold';
+      }
+      updateMaintenanceOverlay();
       document.getElementById('btnNewSermon')?.classList.toggle('hidden', !(isAdmin || session.role === 'preacher'));
       document.getElementById('noticeActionButtons')?.classList.toggle('hidden', !canManageNotices());
       document.getElementById('btnNewTip')?.classList.toggle('hidden', !(isAdmin || session.role === 'teacher'));
@@ -1692,14 +1591,67 @@
       `);
     }
 
-    function exportFullBackup() {
-      const payload = JSON.stringify(state, null, 2);
-      const blob = new Blob([payload], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Backup_EBD_IPB_VilaRe_${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-      showToast('Backup JSON exportado!');
+    function updateMaintenanceOverlay() {
+      const overlay = document.getElementById('maintenanceOverlay');
+      if (!overlay) return;
+      const maint = state.maintenance || DEFAULT_MAINTENANCE;
+      const shouldShow = Boolean(maint.enabled) && session.role !== 'admin';
+      if (shouldShow) {
+        const msgEl = document.getElementById('maintenanceOverlayMessage');
+        const etaEl = document.getElementById('maintenanceOverlayEta');
+        if (msgEl) msgEl.textContent = maint.message || DEFAULT_MAINTENANCE.message;
+        if (etaEl) {
+          if (maint.eta && maint.eta.trim()) {
+            etaEl.textContent = `⏳ Previsão de retorno: ${maint.eta.trim()}`;
+            etaEl.classList.remove('hidden');
+          } else {
+            etaEl.classList.add('hidden');
+          }
+        }
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function openMaintenanceSettingsModal() {
+      if (session.role !== 'admin') return;
+      const maint = state.maintenance || DEFAULT_MAINTENANCE;
+      openModal(`
+        <div class="space-y-3.5">
+          <div class="flex justify-between items-center">
+            <h3 class="text-base font-extrabold text-slate-800">🛠️ Modo Manutenção</h3>
+            <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
+          </div>
+          <p class="text-xs text-slate-600">Quando ativado, alunos, professores e visitantes verão o aviso de manutenção. A Superintendência (Admin) continua com acesso normal.</p>
+          <label class="flex items-center justify-between bg-slate-50 border border-slate-200 p-3 rounded-2xl cursor-pointer">
+            <span class="text-xs font-extrabold text-slate-800">Ativar aviso de manutenção</span>
+            <input type="checkbox" id="maintEnabledChk" ${maint.enabled ? 'checked' : ''} class="w-5 h-5 accent-[#1B4D3E]" />
+          </label>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Mensagem exibida na tela</label>
+            <textarea id="maintMessageInput" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">${(maint.message || DEFAULT_MAINTENANCE.message).replace(/</g, '&lt;')}</textarea>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Previsão de retorno (opcional)</label>
+            <input type="text" id="maintEtaInput" value="${(maint.eta || '').replace(/"/g, '&quot;')}" placeholder="Ex: Hoje às 18h00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <button onclick="saveMaintenanceSettings()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl shadow-md">Salvar Configuração</button>
+        </div>
+      `);
+    }
+
+    async function saveMaintenanceSettings() {
+      if (session.role !== 'admin') return;
+      const enabled = Boolean(document.getElementById('maintEnabledChk')?.checked);
+      const message = (document.getElementById('maintMessageInput')?.value || '').trim() || DEFAULT_MAINTENANCE.message;
+      const eta = (document.getElementById('maintEtaInput')?.value || '').trim();
+
+      state.maintenance = { enabled, message, eta };
+      await saveState();
+      closeModal();
+      renderAll();
+      showToast(enabled ? 'Modo manutenção ATIVADO!' : 'Modo manutenção DESATIVADO!');
     }
 
     function importFullBackup(event) {
