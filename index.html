@@ -1027,7 +1027,7 @@
 
     function canManageNotices() {
       if (checkSessionTimeout()) return false;
-      return session.role === 'admin' || session.role === 'teacher' || session.role === 'preacher';
+      return session.role === 'admin' || session.role === 'teacher';
     }
 
     function openAuthModal() {
@@ -1327,6 +1327,7 @@
     function renderAll() {
       const isAdmin = session.role === 'admin';
       const isStudent = session.role === 'student';
+      const showConsolidatedReport = isAdmin;
 
       const subEl = document.getElementById('headerSubtitle');
       const badgeIcon = document.getElementById('authBadgeIcon');
@@ -1344,11 +1345,11 @@
       const navRel = document.getElementById('nav-relatorios');
       const navGrid = document.getElementById('bottomNavGrid');
       const navClassesLbl = document.getElementById('navClassesLabel');
-      if (isStudent) {
+      if (!showConsolidatedReport) {
         navRel?.classList.add('hidden');
         navGrid?.classList.remove('grid-cols-8');
         navGrid?.classList.add('grid-cols-7');
-        if (navClassesLbl) navClassesLbl.textContent = 'Frequência';
+        if (navClassesLbl) navClassesLbl.textContent = isStudent ? 'Frequência' : 'Classes';
       } else {
         navRel?.classList.remove('hidden');
         navGrid?.classList.remove('grid-cols-7');
@@ -1369,7 +1370,7 @@
       document.getElementById('btnNewSermon')?.classList.toggle('hidden', !(isAdmin || session.role === 'preacher'));
       document.getElementById('noticeActionButtons')?.classList.toggle('hidden', !canManageNotices());
       document.getElementById('btnNewTip')?.classList.toggle('hidden', !(isAdmin || session.role === 'teacher'));
-      document.getElementById('btnNewQuizQuestion')?.classList.toggle('hidden', !(isAdmin || session.role === 'teacher' || session.role === 'preacher'));
+      document.getElementById('btnNewQuizQuestion')?.classList.toggle('hidden', !(isAdmin || session.role === 'teacher'));
       document.getElementById('adminReportActions')?.classList.toggle('hidden', !isAdmin);
 
       const pendCount = (state.pendingApprovals || []).length;
@@ -1401,7 +1402,7 @@
       renderForum();
       renderTips();
       renderQuizAndRanking();
-      if (!isStudent) renderReports();
+      if (showConsolidatedReport) renderReports();
     }
 
     function renderBirthdays() {
@@ -1592,7 +1593,9 @@
             <div class="flex items-center gap-1.5 shrink-0">
               ${isAdmin ? `
                 <button onclick="resetStudentPin('${s.id}')" title="Redefinir senha do aluno" class="p-2 rounded-xl bg-amber-50 text-amber-700 text-xs font-bold">🔄</button>
-                <button onclick="deleteStudent('${s.id}')" title="Excluir aluno" class="p-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">🗑️</button>
+              ` : ''}
+              ${editable ? `
+                <button onclick="deleteStudent('${s.id}')" title="Excluir aluno/visitante" class="p-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">🗑️</button>
               ` : ''}
               <button ${editable ? `onclick="toggleAttendance('${s.id}')"` : 'disabled'} class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${isPres ? 'bg-ipb-green text-white shadow-sm' : 'bg-slate-100 text-slate-500'}">
                 ${isPres ? '✓ Presente' : 'Ausente'}
@@ -1738,10 +1741,11 @@
     }
 
     function deleteStudent(studentId) {
-      if (session.role !== 'admin') return;
+      if (!canEditClass(activeClassId)) return;
       const stu = state.students.find(s => s.id === studentId);
       if (!stu) return;
-      const unlocked = isStructuralUnlocked();
+      const isAdmin = session.role === 'admin';
+      const unlocked = !isAdmin || isStructuralUnlocked();
       openModal(`
         <div class="space-y-3.5">
           <div class="flex justify-between items-center">
@@ -1749,7 +1753,7 @@
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
           <p class="text-xs text-slate-600">Confirma a exclusão de <b>${stu.name}</b> desta classe?</p>
-          ${!unlocked ? `<input type="password" inputmode="numeric" id="delStuStructPwd" placeholder="Senha estrutural da Superintendência" class="w-full px-3 py-2.5 rounded-xl border border-rose-300 text-xs font-bold" />` : `<p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">✓ Sessão estrutural ativa (5 min)</p>`}
+          ${!unlocked ? `<input type="password" inputmode="numeric" id="delStuStructPwd" placeholder="Senha estrutural da Superintendência" class="w-full px-3 py-2.5 rounded-xl border border-rose-300 text-xs font-bold" />` : ''}
           <div class="grid grid-cols-2 gap-2">
             <button onclick="closeModal()" class="bg-slate-100 text-slate-700 text-xs font-bold py-3 rounded-xl">Cancelar</button>
             <button onclick="confirmDeleteStudent('${studentId}')" class="bg-rose-600 text-white text-xs font-bold py-3 rounded-xl">Sim, Excluir</button>
@@ -1759,9 +1763,11 @@
     }
 
     async function confirmDeleteStudent(studentId) {
-      if (session.role !== 'admin') return;
-      const pwd = document.getElementById('delStuStructPwd')?.value || '';
-      if (!checkAndUnlockStructural(pwd)) return showToast('Senha estrutural incorreta.');
+      if (!canEditClass(activeClassId)) return;
+      if (session.role === 'admin') {
+        const pwd = document.getElementById('delStuStructPwd')?.value || '';
+        if (!checkAndUnlockStructural(pwd)) return showToast('Senha estrutural incorreta.');
+      }
       state.students = state.students.filter(s => s.id !== studentId);
       await saveState();
       closeModal();
@@ -2729,7 +2735,7 @@
     }
 
     function openNewQuizModal() {
-      if (!(session.role === 'admin' || session.role === 'teacher' || session.role === 'preacher')) return;
+      if (!(session.role === 'admin' || session.role === 'teacher')) return;
 
       const lessonEntries = Object.entries(state.lessons || {});
       const sermonEntries = state.sermons || [];
@@ -2776,7 +2782,7 @@
     }
 
     async function saveNewQuizQuestion() {
-      if (!(session.role === 'admin' || session.role === 'teacher' || session.role === 'preacher')) return;
+      if (!(session.role === 'admin' || session.role === 'teacher')) return;
       const sourceRaw = document.getElementById('qzSourceSelect')?.value || 'geral|Tema Geral da EBD';
       const [sourceType, sourceTitle] = sourceRaw.split('|');
       const question = (document.getElementById('qzQuestionInput')?.value || '').trim();
@@ -3140,8 +3146,8 @@
     // =========================================================================
     function switchTab(tab) {
       checkSessionTimeout();
-      if (session.role === 'student' && tab === 'relatorios') {
-        showToast('Acesso aos relatórios consolidados é exclusivo da liderança.');
+      if (session.role !== 'admin' && tab === 'relatorios') {
+        showToast('Acesso aos relatórios consolidados é exclusivo do Administrador.');
         tab = 'classes';
       }
       activeTab = tab;
