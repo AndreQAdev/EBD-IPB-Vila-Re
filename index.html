@@ -1379,7 +1379,7 @@
       document.getElementById('btnNewSermon')?.classList.toggle('hidden', !(isAdmin || session.role === 'preacher'));
       document.getElementById('noticeActionButtons')?.classList.toggle('hidden', !canManageNotices());
       document.getElementById('btnNewTip')?.classList.toggle('hidden', !(isAdmin || session.role === 'teacher'));
-      document.getElementById('quizCreatorBtns')?.classList.toggle('hidden', !(isAdmin || session.role === 'teacher'));
+      document.getElementById('quizCreatorBtns')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('adminReportActions')?.classList.toggle('hidden', !isAdmin);
 
       const pendCount = (state.pendingApprovals || []).length;
@@ -2721,6 +2721,26 @@
       return (sessionStorage.getItem('ebd_quiz_guest_name') || '').trim();
     }
 
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getQuizCreatedTodayCount() {
+      const todayStr = getTodayIsoDate();
+      return (state.quizQuestions || []).filter(q => {
+        if (!q.createdAt) return false;
+        const dt = new Date(q.createdAt);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}` === todayStr;
+      }).length;
+    }
+
     function setQuizSubTab(sub) {
       activeQuizSubTab = sub;
       const qBtn = document.getElementById('quizSubBtn-questions');
@@ -2743,22 +2763,38 @@
       renderQuizAndRanking();
     }
 
+    function getTodayQuizQuestionsCount() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      return (state.quizQuestions || []).filter(q => {
+        if (!q.createdAt) return false;
+        return new Date(q.createdAt).toISOString().slice(0, 10) === todayStr;
+      }).length;
+    }
+
+    function getRemainingDailyQuizQuota() {
+      return Math.max(0, 5 - getTodayQuizQuestionsCount());
+    }
+
     function openNewQuizModal() {
-      if (!(session.role === 'admin' || session.role === 'teacher')) return;
+      if (session.role !== 'admin') return showToast('Apenas o Administrador pode criar perguntas para o Quiz.');
+      const remaining = getRemainingDailyQuizQuota();
+      if (remaining <= 0) {
+        return showToast('Limite diário atingido: máximo de 5 perguntas geradas por dia.');
+      }
 
       const lessonEntries = Object.entries(state.lessons || {});
       const sermonEntries = state.sermons || [];
 
       const sourceOptions = [
-        `<option value="geral|Tema Geral da EBD">📌 Tema Geral da EBD</option>`,
+        `<option value="geral||Tema Geral da EBD">📌 Tema Geral da EBD (Todas as classes)</option>`,
         ...lessonEntries.map(([k, l]) => {
           const cls = state.classes.find(c => c.id === l.classId);
           const label = `📖 Estudo (${cls ? cls.name : 'Classe'}): ${l.title}`;
-          return `<option value="estudo|${label.replace(/"/g, '&quot;')}">${label}</option>`;
+          return `<option value="estudo|${l.classId || ''}|${label.replace(/"/g, '&quot;')}">${label}</option>`;
         }),
         ...sermonEntries.map(s => {
           const label = `🎙️ Pregação: ${s.title}`;
-          return `<option value="pregacao|${label.replace(/"/g, '&quot;')}">${label}</option>`;
+          return `<option value="pregacao||${label.replace(/"/g, '&quot;')}">${label}</option>`;
         })
       ].join('');
 
@@ -2768,6 +2804,9 @@
             <h3 class="text-base font-extrabold text-slate-800">🏆 Criar Pergunta de Quiz</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
+          <p class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+            📊 Limite diário Admin: restam <b>${remaining} de 5</b> perguntas hoje.
+          </p>
           <div>
             <label class="block text-[10px] font-bold text-slate-500 mb-1">Baseado em qual Estudo ou Pregação?</label>
             <select id="qzSourceSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50">
@@ -2791,9 +2830,13 @@
     }
 
     async function saveNewQuizQuestion() {
-      if (!(session.role === 'admin' || session.role === 'teacher')) return;
-      const sourceRaw = document.getElementById('qzSourceSelect')?.value || 'geral|Tema Geral da EBD';
-      const [sourceType, sourceTitle] = sourceRaw.split('|');
+      if (session.role !== 'admin') return showToast('Apenas o Administrador pode criar perguntas para o Quiz.');
+      if (getRemainingDailyQuizQuota() <= 0) {
+        return showToast('Limite diário atingido: máximo de 5 perguntas por dia.');
+      }
+
+      const sourceRaw = document.getElementById('qzSourceSelect')?.value || 'geral||Tema Geral da EBD';
+      const [sourceType, classId, sourceTitle] = sourceRaw.split('|');
       const question = (document.getElementById('qzQuestionInput')?.value || '').trim();
       const options = [0, 1, 2, 3].map(i => (document.getElementById(`qzOpt_${i}`)?.value || '').trim());
       const correctRadio = document.querySelector('input[name="qzCorrectRadio"]:checked');
@@ -2807,6 +2850,7 @@
       state.quizQuestions.unshift({
         id: 'qz_' + Date.now(),
         sourceType,
+        classId: classId || null,
         sourceTitle,
         question,
         options,
@@ -2823,7 +2867,12 @@
     }
 
     function openAutoGenerateQuizModal() {
-      if (!(session.role === 'admin' || session.role === 'teacher')) return;
+      if (session.role !== 'admin') return showToast('Apenas o Administrador pode gerar perguntas para o Quiz.');
+      const remaining = getRemainingDailyQuizQuota();
+      if (remaining <= 0) {
+        return showToast('Limite diário atingido: máximo de 5 perguntas geradas por dia.');
+      }
+
       const lessonEntries = Object.entries(state.lessons || {});
       const sermonEntries = state.sermons || [];
 
@@ -2841,12 +2890,19 @@
         })
       ].join('');
 
+      const countOptions = Array.from({ length: remaining }, (_, i) => i + 1)
+        .map(n => `<option value="${n}" ${n === Math.min(3, remaining) ? 'selected' : ''}>${n} pergunta${n > 1 ? 's' : ''}</option>`)
+        .join('');
+
       openModal(`
         <div class="space-y-3.5">
           <div class="flex justify-between items-center">
             <h3 class="text-base font-extrabold text-ipb-green">✨ Gerar Quiz Automaticamente</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
+          <p class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+            📊 Limite diário Admin: restam <b>${remaining} de 5</b> perguntas hoje.
+          </p>
           <p class="text-xs text-slate-600">O aplicativo analisará o conteúdo, texto ou arquivo PDF/TXT do material escolhido e criará as perguntas com gabarito:</p>
           <div>
             <label class="block text-[10px] font-bold text-slate-500 mb-1">Selecione o Estudo ou Pregação</label>
@@ -2855,11 +2911,9 @@
             </select>
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1">Quantidade de Perguntas</label>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Quantidade de Perguntas (máx. ${remaining} hoje)</label>
             <select id="autoQzCountSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-              <option value="3" selected>3 perguntas</option>
-              <option value="5">5 perguntas</option>
-              <option value="8">8 perguntas</option>
+              ${countOptions}
             </select>
           </div>
           <div id="autoQzLoading" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center text-xs font-bold text-ipb-green">
@@ -2993,45 +3047,46 @@
     }
 
     async function runAutoGenerateQuiz() {
-      if (!(session.role === 'admin' || session.role === 'teacher')) return;
+      if (session.role !== 'admin') return showToast('Apenas o Administrador pode gerar perguntas para o Quiz.');
+      const remaining = getRemainingDailyQuizQuota();
+      if (remaining <= 0) {
+        return showToast('Limite diário atingido: máximo de 5 perguntas geradas por dia.');
+      }
+
       const sourceVal = document.getElementById('autoQzSourceSelect')?.value || '';
-      const count = Number(document.getElementById('autoQzCountSelect')?.value || 3);
+      const requestedCount = Number(document.getElementById('autoQzCountSelect')?.value || 1);
+      const count = Math.min(remaining, Math.max(1, requestedCount));
       const [kind, id] = sourceVal.split('|');
+
+      let metaTitle = '';
+      let rawText = '';
+      let sourceType = 'estudo';
+      let targetClassId = null;
+      let fileDataUrl = null;
+      let fileName = '';
 
       const loadingEl = document.getElementById('autoQzLoading');
       const btnEl = document.getElementById('btnRunAutoQz');
       if (loadingEl) loadingEl.classList.remove('hidden');
       if (btnEl) btnEl.disabled = true;
 
-      let metaTitle = '';
-      let rawText = '';
-      let sourceType = 'estudo';
-      let fileDataUrl = null;
-      let fileName = '';
-
       if (kind === 'lesson') {
         const l = state.lessons?.[id];
-        if (!l) {
-          if (loadingEl) loadingEl.classList.add('hidden');
-          if (btnEl) btnEl.disabled = false;
-          return showToast('Estudo não encontrado.');
-        }
+        if (!l) return showToast('Estudo não encontrado.');
         const cls = state.classes.find(c => c.id === l.classId);
         metaTitle = `📖 Estudo (${cls ? cls.name : 'Classe'}): ${l.title}`;
         sourceType = 'estudo';
+        targetClassId = l.classId || null;
         fileDataUrl = l.fileData;
         fileName = l.fileName || '';
         const extracted = await extractReadableTextFromDataUrl(fileDataUrl, fileName);
         rawText = `${l.title}\n${l.notes || ''}\n${extracted}`;
       } else {
         const s = (state.sermons || []).find(x => x.id === id);
-        if (!s) {
-          if (loadingEl) loadingEl.classList.add('hidden');
-          if (btnEl) btnEl.disabled = false;
-          return showToast('Pregação não encontrada.');
-        }
+        if (!s) return showToast('Pregação não encontrada.');
         metaTitle = `🎙️ Pregação: ${s.title}`;
         sourceType = 'pregacao';
+        targetClassId = null;
         fileDataUrl = s.fileData;
         fileName = s.fileName || '';
         const extracted = await extractReadableTextFromDataUrl(fileDataUrl, fileName);
@@ -3091,6 +3146,7 @@
             newQuestions = parsed.slice(0, count).map((item, idx) => ({
               id: 'qz_' + Date.now() + '_' + idx,
               sourceType,
+              classId: targetClassId,
               sourceTitle: metaTitle,
               question: item.question,
               options: (item.options || []).slice(0, 4),
@@ -3106,7 +3162,10 @@
       }
 
       if (newQuestions.length === 0) {
-        newQuestions = buildLocalSmartQuestions(metaTitle, rawText, sourceType, count);
+        newQuestions = buildLocalSmartQuestions(metaTitle, rawText, sourceType, count).map(q => ({
+          ...q,
+          classId: targetClassId
+        }));
       }
 
       if (!Array.isArray(state.quizQuestions)) state.quizQuestions = [];
@@ -3219,9 +3278,15 @@
     }
 
     async function runAutoGenerateQuiz() {
-      if (!(session.role === 'admin' || session.role === 'teacher')) return;
+      if (session.role !== 'admin') return showToast('Apenas o Administrador pode gerar perguntas no Quiz.');
+      const remainingToday = Math.max(0, 5 - getQuizCreatedTodayCount());
+      if (remainingToday <= 0) {
+        return showToast('Limite diário atingido: máximo de 5 perguntas por dia.');
+      }
+
       const sourceVal = document.getElementById('autoQzSourceSelect')?.value || '';
-      const count = Number(document.getElementById('autoQzCountSelect')?.value || 3);
+      const requestedCount = Number(document.getElementById('autoQzCountSelect')?.value || 1);
+      const count = Math.min(remainingToday, Math.max(1, requestedCount));
       const [kind, id] = sourceVal.split('|');
 
       let metaTitle = '';
@@ -3417,23 +3482,15 @@
 
     function buildQuizRankingList() {
       const validIds = new Set((state.quizQuestions || []).map(q => q.id));
-      const allUsers = Object.entries(state.quizAnswers || {}).map(([key, record]) => {
-        const ansEntries = Object.entries(record.answers || {}).filter(([qId]) => validIds.has(qId));
-        const correctCount = ansEntries.filter(([, a]) => a.isCorrect).length;
-        const totalAnswered = ansEntries.length;
-        return {
-          key,
-          name: record.name || 'Participante',
-          roleLabel: record.roleLabel || 'Membro',
-          correctCount,
-          totalAnswered,
-          points: correctCount * 10
-        };
-      });
-
-      return allUsers
-        .filter(u => u.totalAnswered > 0)
-        .sort((a, b) => b.points - a.points || a.totalAnswered - b.totalAnswered || a.name.localeCompare(b.name, 'pt-BR'));
+    function isQuestionAllowedForCurrentUser(q) {
+      if (session.role !== 'student') return true;
+      // Alunos respondem apenas às perguntas do material da sua classe ou dos sermões pregados (e temas gerais)
+      if (q.sourceType === 'pregacao' || q.sourceType === 'geral') return true;
+      if (q.classId) return q.classId === session.classId;
+      // Retrocompatibilidade para perguntas antigas sem classId explícito
+      const myCls = state.classes.find(c => c.id === session.classId);
+      if (myCls && q.sourceTitle && q.sourceTitle.includes(`(${myCls.name})`)) return true;
+      return false;
     }
 
     function renderQuizAndRanking() {
@@ -3441,7 +3498,8 @@
       const rView = document.getElementById('quizRankingView');
       if (!qView || !rView) return;
 
-      const questions = Array.isArray(state.quizQuestions) ? state.quizQuestions : [];
+      const allQuestions = Array.isArray(state.quizQuestions) ? state.quizQuestions : [];
+      const questions = allQuestions.filter(isQuestionAllowedForCurrentUser);
       const ranking = buildQuizRankingList();
 
       const qBadge = document.getElementById('quizCountBadge');
@@ -3453,6 +3511,13 @@
       const userAnswers = (userKey && state.quizAnswers?.[userKey]?.answers) ? state.quizAnswers[userKey].answers : {};
       const isAdmin = session.role === 'admin';
 
+      const myCls = session.role === 'student' ? state.classes.find(c => c.id === session.classId) : null;
+      const studentScopeBanner = session.role === 'student' ? `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-ipb-green font-semibold">
+          🎯 Exibindo perguntas dos estudos da sua classe (<b>${myCls ? myCls.name : 'Sua Classe'}</b>) e dos sermões pregados.
+        </div>
+      ` : '';
+
       const guestBanner = session.role === 'guest' ? `
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
           <p class="text-[11px] font-bold text-amber-900">👤 Identifique-se para pontuar no Ranking (ou entre com seu PIN):</p>
@@ -3463,7 +3528,7 @@
         </div>
       ` : '';
 
-      qView.innerHTML = guestBanner + (questions.map((q, qIdx) => {
+      qView.innerHTML = studentScopeBanner + guestBanner + (questions.map((q, qIdx) => {
         const prevAns = userAnswers[q.id];
         const hasAnswered = Boolean(prevAns);
         const correctIdx = Number(q.correctIndex);
