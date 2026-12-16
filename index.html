@@ -1189,6 +1189,7 @@
             <p class="text-[11px] font-extrabold uppercase text-ipb-green">Dados da Classe</p>
             <input type="text" id="editClsName" value="${cls.name.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
             <input type="text" id="editClsAge" value="${cls.age.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            <input type="password" id="editStructPwdInput" placeholder="Senha Criptográfica Estrutural (1958)" class="w-full px-3 py-2 rounded-xl border-2 border-amber-300 text-xs bg-white" />
             <button onclick="saveEditedClassStructure()" class="w-full bg-ipb-green text-white text-xs font-bold py-2.5 rounded-xl">Salvar Nome / Faixa Etária</button>
           </div>
 
@@ -1198,13 +1199,13 @@
               ${tList.map((tName, idx) => `
                 <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
                   <span class="text-xs font-semibold text-slate-700 truncate">${tName}</span>
-                  <button onclick="removeTeacherInsideClassModal(${idx})" class="text-rose-600 bg-rose-50 px-2 py-0.5 rounded text-[11px] font-bold shrink-0">🗑️ Excluir</button>
+                  <button onclick="promptStructuralAction('removeTeacher', '${cls.id}', ${idx})" class="text-rose-600 bg-rose-50 px-2 py-0.5 rounded text-[11px] font-bold shrink-0">🗑️ Excluir</button>
                 </div>
               `).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhum professor cadastrado.</p>'}
             </div>
             <div class="flex gap-1.5 pt-1">
               <input type="text" id="clsModalNewTeacher" placeholder="Cadastrar novo professor..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-              <button onclick="addTeacherInsideClassModal()" class="bg-ipb-green text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">+ Cadastrar</button>
+              <button onclick="promptStructuralAction('addTeacher', '${cls.id}')" class="bg-ipb-green text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">+ Cadastrar</button>
             </div>
           </div>
 
@@ -1226,47 +1227,53 @@
       `);
     }
 
-    async function addTeacherInsideClassModal() {
-      if (session.role !== 'admin' || !activeClassId) return;
-      const cls = state.classes.find(c => c.id === activeClassId);
-      const name = (document.getElementById('clsModalNewTeacher')?.value || '').trim();
-      if (!cls || !name) return showToast('Informe o nome do(a) professor(a).');
+    function promptStructuralAction(actionType, classId, extraIdx = null) {
+      if (session.role !== 'admin') return;
+      const pendingName = actionType === 'addTeacher' ? (document.getElementById('clsModalNewTeacher')?.value || '').trim() : '';
+      if (actionType === 'addTeacher' && !pendingName) return showToast('Informe o nome do(a) professor(a).');
 
-      const list = getClassTeachersList(cls);
-      list.push(name);
-      cls.teachers = list;
-      cls.teacher = list.join(' & ');
-      await saveState();
-      renderClassAttendance();
-      openEditClassStructureModal();
-      showToast('Professor(a) cadastrado(a)!');
+      openModal(`
+        <div class="space-y-3.5">
+          <div class="flex justify-between items-center">
+            <h3 class="text-base font-extrabold text-amber-800">🛡️ Confirmação Estrutural</h3>
+            <button onclick="openEditClassStructureModal()" class="text-slate-400 font-bold text-lg">✕</button>
+          </div>
+          <p class="text-xs text-slate-600">Digite a <b>Senha Criptográfica Estrutural</b> para confirmar esta alteração na sala:</p>
+          <input type="password" inputmode="numeric" id="confirmStructActionPwd" placeholder="Senha Estrutural" onkeydown="if(event.key==='Enter') executeStructuralAction('${actionType}', '${classId}', ${extraIdx}, '${pendingName.replace(/'/g, "\\'")}')" class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-300 text-xs font-bold text-center" />
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openEditClassStructureModal()" class="bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Voltar</button>
+            <button onclick="executeStructuralAction('${actionType}', '${classId}', ${extraIdx}, '${pendingName.replace(/'/g, "\\'")}')" class="bg-ipb-green text-white text-xs font-bold py-2.5 rounded-xl">Confirmar</button>
+          </div>
+        </div>
+      `);
     }
 
-    async function removeTeacherInsideClassModal(idx) {
-      if (session.role !== 'admin' || !activeClassId) return;
-      const cls = state.classes.find(c => c.id === activeClassId);
+    async function executeStructuralAction(actionType, classId, extraIdx, pendingName) {
+      if (session.role !== 'admin') return;
+      const pwd = document.getElementById('confirmStructActionPwd')?.value || '';
+      if ((await sha256Hex(pwd)) !== STRUCTURAL_PASSWORD_HASH) {
+        return showToast('Senha criptográfica estrutural incorreta.');
+      }
+
+      const cls = state.classes.find(c => c.id === classId);
       if (!cls) return;
 
       const list = getClassTeachersList(cls);
-      list.splice(idx, 1);
-      cls.teachers = list;
-      cls.teacher = list.length ? list.join(' & ') : 'Sem professor definido';
+      if (actionType === 'addTeacher') {
+        list.push(pendingName);
+        cls.teachers = list;
+        cls.teacher = list.join(' & ');
+        showToast('Professor(a) cadastrado(a)!');
+      } else if (actionType === 'removeTeacher') {
+        list.splice(extraIdx, 1);
+        cls.teachers = list;
+        cls.teacher = list.length ? list.join(' & ') : 'Sem professor definido';
+        showToast('Professor(a) excluído(a)!');
+      }
+
       await saveState();
       renderClassAttendance();
       openEditClassStructureModal();
-      showToast('Professor(a) excluído(a)!');
-    }
-
-    async function saveEditedClassStructure() {
-      if (session.role !== 'admin' || !activeClassId) return;
-      const cls = state.classes.find(c => c.id === activeClassId);
-      if (!cls) return;
-      cls.name = (document.getElementById('editClsName')?.value || '').trim() || cls.name;
-      cls.age = (document.getElementById('editClsAge')?.value || '').trim() || cls.age;
-      await saveState();
-      closeModal();
-      renderClassAttendance();
-      showToast('Dados da sala atualizados!');
     }
 
     async function saveEditedClassStructure() {
@@ -1279,11 +1286,10 @@
       if (!cls) return;
       cls.name = (document.getElementById('editClsName')?.value || '').trim() || cls.name;
       cls.age = (document.getElementById('editClsAge')?.value || '').trim() || cls.age;
-      cls.teacher = (document.getElementById('editClsTeacher')?.value || '').trim() || cls.teacher;
       await saveState();
       closeModal();
       renderClassAttendance();
-      showToast('Classe atualizada!');
+      showToast('Dados estruturais da sala atualizados!');
     }
 
     function openPendingApprovalsModal() {
@@ -1515,7 +1521,8 @@
             <h3 class="text-base font-extrabold text-rose-700">⚠️ Remover Aluno</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <p class="text-xs text-slate-600">Deseja realmente remover <b>${stu.name}</b> desta classe?</p>
+          <p class="text-xs text-slate-600">Deseja realmente remover <b>${stu.name}</b> desta classe? Informe a senha criptográfica estrutural:</p>
+          <input type="password" inputmode="numeric" id="delStudentStructPwd" placeholder="Senha Criptográfica Estrutural" class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-300 text-xs font-bold text-center" />
           <div class="grid grid-cols-2 gap-2.5">
             <button onclick="closeModal()" class="bg-slate-100 text-slate-700 text-xs font-bold py-3 rounded-xl">Cancelar</button>
             <button onclick="executeDeleteStudent('${stu.id}')" class="bg-rose-600 text-white text-xs font-bold py-3 rounded-xl">Sim, Remover</button>
@@ -1526,6 +1533,10 @@
 
     async function executeDeleteStudent(studentId) {
       if (!activeClassId || !canEditClass(activeClassId)) return;
+      const pwd = document.getElementById('delStudentStructPwd')?.value || '';
+      if ((await sha256Hex(pwd)) !== STRUCTURAL_PASSWORD_HASH) {
+        return showToast('Senha criptográfica estrutural incorreta.');
+      }
       state.students = state.students.filter(s => s.id !== studentId);
       await saveState();
       closeModal();
