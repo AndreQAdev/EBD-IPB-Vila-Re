@@ -3174,15 +3174,23 @@
       if (!el) return;
       el.style.opacity = '0';
       el.style.pointerEvents = 'none';
-      setTimeout(() => { el.style.display = 'none'; }, 400);
+      setTimeout(() => { el.style.display = 'none'; }, 350);
     }
 
+    // Failsafe absoluto: garante que a tela inicial nunca fique travada por mais de 2.5s
+    setTimeout(() => {
+      hideSplash();
+      try { checkInstallGate(); } catch {}
+    }, 2500);
+
     async function bootApp() {
-      generateAppleTouchIcon();
+      try { generateAppleTouchIcon(); } catch {}
       const dateInput = document.getElementById('sundayDateInput');
       if (dateInput) {
         dateInput.value = getDefaultSunday();
-        dateInput.addEventListener('change', renderAll);
+        dateInput.addEventListener('change', () => {
+          try { renderAll(); } catch (err) { console.error(err); }
+        });
       }
 
       const savedSess = sessionStorage.getItem('ebd_ipb_session');
@@ -3197,8 +3205,8 @@
         } catch {}
       }
 
-      renderAll();
-      const minSplashDelay = new Promise(resolve => setTimeout(resolve, 1800));
+      try { renderAll(); } catch (e) { console.error('Render inicial:', e); }
+      const minSplashDelay = new Promise(resolve => setTimeout(resolve, 1400));
 
       try {
         await Promise.all([loadState(), minSplashDelay]);
@@ -3207,7 +3215,7 @@
         console.error('Erro ao sincronizar banco:', e);
       } finally {
         hideSplash();
-        checkInstallGate();
+        try { checkInstallGate(); } catch {}
       }
     }
 
