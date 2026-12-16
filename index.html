@@ -1043,6 +1043,11 @@
     }
 
     // Governança Estrutural (PINs dos Professores, Criar/Editar Classe e Backup)
+    function getClassTeachersList(cls) {
+      if (Array.isArray(cls.teachers) && cls.teachers.length > 0) return cls.teachers;
+      return cls.teacher ? cls.teacher.split('&').map(t => t.trim()).filter(Boolean) : [];
+    }
+
     function openTeachersManagerModal() {
       if (session.role !== 'admin') return;
       openModal(`
@@ -1051,30 +1056,76 @@
             <h3 class="text-base font-extrabold text-slate-800">🔑 Professores & PINs das Classes</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <p class="text-[11px] text-slate-500">Defina o nome da equipe docente e o PIN de 4 dígitos de cada classe:</p>
-          <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-            ${state.classes.map(c => `
-              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
-                <p class="text-xs font-extrabold text-ipb-green">${c.name}</p>
-                <input type="text" id="tName_${c.id}" value="${c.teacher.replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-bold text-slate-500">PIN:</span>
-                  <input type="text" inputmode="numeric" maxlength="4" id="tPin_${c.id}" value="${c.pin}" class="w-24 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-extrabold text-center bg-white" />
+          <p class="text-[11px] text-slate-500">Cadastre novos professores, remova docentes ou ajuste o PIN de cada classe:</p>
+          <div class="space-y-3 max-h-80 overflow-y-auto pr-1">
+            ${state.classes.map(c => {
+              const tList = getClassTeachersList(c);
+              return `
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-extrabold text-ipb-green">${c.name}</p>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[10px] font-bold text-slate-500">PIN:</span>
+                      <input type="text" inputmode="numeric" maxlength="4" id="tPin_${c.id}" value="${c.pin}" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs font-extrabold text-center bg-white" />
+                    </div>
+                  </div>
+                  <div class="space-y-1">
+                    ${tList.map((tName, idx) => `
+                      <div class="flex items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        <span class="text-xs font-semibold text-slate-700 truncate">${tName}</span>
+                        <button onclick="removeTeacherFromClass('${c.id}', ${idx})" title="Excluir professor" class="text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded text-[11px] font-bold shrink-0">🗑️ Excluir</button>
+                      </div>
+                    `).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhum professor vinculado.</p>'}
+                  </div>
+                  <div class="flex gap-1.5 pt-1">
+                    <input type="text" id="newTeacherInput_${c.id}" placeholder="Novo(a) professor(a)..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                    <button onclick="addTeacherToClass('${c.id}')" class="bg-ipb-green text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shrink-0">+ Add</button>
+                  </div>
                 </div>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
-          <button onclick="saveTeachersSettings()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Salvar Alterações</button>
+          <button onclick="saveTeachersSettings()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Salvar PINs e Fechar</button>
         </div>
       `);
+    }
+
+    async function addTeacherToClass(classId) {
+      if (session.role !== 'admin') return;
+      const cls = state.classes.find(c => c.id === classId);
+      const input = document.getElementById(`newTeacherInput_${classId}`);
+      const name = (input?.value || '').trim();
+      if (!cls || !name) return showToast('Digite o nome do(a) professor(a).');
+
+      const list = getClassTeachersList(cls);
+      list.push(name);
+      cls.teachers = list;
+      cls.teacher = list.join(' & ');
+      await saveState();
+      openTeachersManagerModal();
+      renderAll();
+      showToast('Professor(a) cadastrado(a) na sala!');
+    }
+
+    async function removeTeacherFromClass(classId, idx) {
+      if (session.role !== 'admin') return;
+      const cls = state.classes.find(c => c.id === classId);
+      if (!cls) return;
+
+      const list = getClassTeachersList(cls);
+      list.splice(idx, 1);
+      cls.teachers = list;
+      cls.teacher = list.length ? list.join(' & ') : 'Sem professor definido';
+      await saveState();
+      openTeachersManagerModal();
+      renderAll();
+      showToast('Professor(a) removido(a) da sala.');
     }
 
     async function saveTeachersSettings() {
       if (session.role !== 'admin') return;
       state.classes.forEach(c => {
-        const n = document.getElementById(`tName_${c.id}`)?.value?.trim();
         const p = document.getElementById(`tPin_${c.id}`)?.value?.trim();
-        if (n) c.teacher = n;
         if (p && p.length === 4) c.pin = p;
       });
       await saveState();
@@ -1124,19 +1175,98 @@
       if (session.role !== 'admin' || !activeClassId) return;
       const cls = state.classes.find(c => c.id === activeClassId);
       if (!cls) return;
+      const tList = getClassTeachersList(cls);
+      const classStudents = state.students.filter(s => s.classId === cls.id);
+
       openModal(`
-        <div class="space-y-3">
+        <div class="space-y-4">
           <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-slate-800">⚙️ Editar Estrutura da Classe</h3>
+            <h3 class="text-base font-extrabold text-slate-800">⚙️ Gestão da Sala (Superintendência)</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <input type="text" id="editClsName" value="${cls.name.replace(/"/g, '&quot;')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
-          <input type="text" id="editClsAge" value="${cls.age.replace(/"/g, '&quot;')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          <input type="text" id="editClsTeacher" value="${cls.teacher.replace(/"/g, '&quot;')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          <input type="password" id="editStructPwdInput" placeholder="Senha Criptográfica Estrutural" class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-300 text-xs" />
-          <button onclick="saveEditedClassStructure()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Salvar Estrutura</button>
+
+          <div class="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+            <p class="text-[11px] font-extrabold uppercase text-ipb-green">Dados da Classe</p>
+            <input type="text" id="editClsName" value="${cls.name.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
+            <input type="text" id="editClsAge" value="${cls.age.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            <button onclick="saveEditedClassStructure()" class="w-full bg-ipb-green text-white text-xs font-bold py-2.5 rounded-xl">Salvar Nome / Faixa Etária</button>
+          </div>
+
+          <div class="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+            <p class="text-[11px] font-extrabold uppercase text-ipb-green">👩‍🏫 Professores desta Sala (${tList.length})</p>
+            <div class="space-y-1.5">
+              ${tList.map((tName, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                  <span class="text-xs font-semibold text-slate-700 truncate">${tName}</span>
+                  <button onclick="removeTeacherInsideClassModal(${idx})" class="text-rose-600 bg-rose-50 px-2 py-0.5 rounded text-[11px] font-bold shrink-0">🗑️ Excluir</button>
+                </div>
+              `).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhum professor cadastrado.</p>'}
+            </div>
+            <div class="flex gap-1.5 pt-1">
+              <input type="text" id="clsModalNewTeacher" placeholder="Cadastrar novo professor..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+              <button onclick="addTeacherInsideClassModal()" class="bg-ipb-green text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">+ Cadastrar</button>
+            </div>
+          </div>
+
+          <div class="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-extrabold uppercase text-ipb-green">👥 Alunos desta Sala (${classStudents.length})</p>
+              <button onclick="openAddStudentModal()" class="text-[11px] font-bold text-ipb-green bg-emerald-100 px-2.5 py-1 rounded-lg">+ Novo Aluno</button>
+            </div>
+            <div class="space-y-1.5 max-h-40 overflow-y-auto">
+              ${classStudents.map(s => `
+                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                  <span class="text-xs font-semibold text-slate-700 truncate">${s.name}</span>
+                  <button onclick="confirmDeleteStudent('${s.id}')" class="text-rose-600 bg-rose-50 px-2 py-0.5 rounded text-[11px] font-bold shrink-0">🗑️ Excluir</button>
+                </div>
+              `).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhum aluno cadastrado.</p>'}
+            </div>
+          </div>
         </div>
       `);
+    }
+
+    async function addTeacherInsideClassModal() {
+      if (session.role !== 'admin' || !activeClassId) return;
+      const cls = state.classes.find(c => c.id === activeClassId);
+      const name = (document.getElementById('clsModalNewTeacher')?.value || '').trim();
+      if (!cls || !name) return showToast('Informe o nome do(a) professor(a).');
+
+      const list = getClassTeachersList(cls);
+      list.push(name);
+      cls.teachers = list;
+      cls.teacher = list.join(' & ');
+      await saveState();
+      renderClassAttendance();
+      openEditClassStructureModal();
+      showToast('Professor(a) cadastrado(a)!');
+    }
+
+    async function removeTeacherInsideClassModal(idx) {
+      if (session.role !== 'admin' || !activeClassId) return;
+      const cls = state.classes.find(c => c.id === activeClassId);
+      if (!cls) return;
+
+      const list = getClassTeachersList(cls);
+      list.splice(idx, 1);
+      cls.teachers = list;
+      cls.teacher = list.length ? list.join(' & ') : 'Sem professor definido';
+      await saveState();
+      renderClassAttendance();
+      openEditClassStructureModal();
+      showToast('Professor(a) excluído(a)!');
+    }
+
+    async function saveEditedClassStructure() {
+      if (session.role !== 'admin' || !activeClassId) return;
+      const cls = state.classes.find(c => c.id === activeClassId);
+      if (!cls) return;
+      cls.name = (document.getElementById('editClsName')?.value || '').trim() || cls.name;
+      cls.age = (document.getElementById('editClsAge')?.value || '').trim() || cls.age;
+      await saveState();
+      closeModal();
+      renderClassAttendance();
+      showToast('Dados da sala atualizados!');
     }
 
     async function saveEditedClassStructure() {
