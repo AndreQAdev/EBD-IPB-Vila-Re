@@ -3482,6 +3482,30 @@
 
     function buildQuizRankingList() {
       const validIds = new Set((state.quizQuestions || []).map(q => q.id));
+      const ansMap = state.quizAnswers || {};
+      const list = Object.entries(ansMap).map(([key, entry]) => {
+        const answers = entry?.answers || {};
+        let correctCount = 0;
+        let totalAnswered = 0;
+        Object.entries(answers).forEach(([qId, ans]) => {
+          if (!validIds.has(qId)) return;
+          totalAnswered += 1;
+          if (ans && ans.isCorrect) correctCount += 1;
+        });
+        return {
+          key,
+          name: entry?.name || 'Participante',
+          roleLabel: entry?.roleLabel || 'Membro',
+          correctCount,
+          totalAnswered,
+          points: correctCount * 10
+        };
+      }).filter(u => u.totalAnswered > 0);
+
+      list.sort((a, b) => b.points - a.points || b.correctCount - a.correctCount || a.name.localeCompare(b.name, 'pt-BR'));
+      return list;
+    }
+
     function isQuestionAllowedForCurrentUser(q) {
       if (session.role !== 'student') return true;
       // Alunos respondem apenas às perguntas do material da sua classe ou dos sermões pregados (e temas gerais)
