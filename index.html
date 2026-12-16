@@ -11,8 +11,12 @@
   <link rel="manifest" href="manifest.json" />
   <title>EBD • IPB Vila Ré</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
     tailwind.config = {
       theme: {
         extend: {
@@ -2876,22 +2880,42 @@
       return bytes;
     }
 
-    function extractReadableTextFromDataUrl(dataUrl, fileName = '') {
+    function isCleanPortugueseText(str) {
+      if (!str || str.length < 15) return false;
+      // Rejeita strings com caracteres de controle ou símbolos típicos de PDF binário comprimido
+      if (/[\x00-\x08\x0E-\x1F\uFFFD~\\^{}\[\]<>|]/.test(str)) return false;
+      const letters = (str.match(/[a-zA-ZÀ-ÿ\s.,;:!?'"()-]/g) || []).length;
+      const ratio = letters / str.length;
+      const words = str.match(/[a-zA-ZÀ-ÿ]{3,}/g) || [];
+      return ratio >= 0.88 && words.length >= 4;
+    }
+
+    async function extractReadableTextFromDataUrl(dataUrl, fileName = '') {
       if (!dataUrl) return '';
       try {
         const bytes = decodeBase64ToUint8Array(dataUrl);
         if (fileName.toLowerCase().endsWith('.txt') || dataUrl.startsWith('data:text/')) {
-          return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+          const txt = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+          return txt.split(/\r?\n/).filter(line => isCleanPortugueseText(line.trim())).join('\n').slice(0, 12000);
         }
-        // Extração leve de strings legíveis de PDFs não-compactados ou metadados
-        const rawLatin = new TextDecoder('latin1').decode(bytes);
-        const matches = rawLatin.match(/\(([^()\\]{4,140})\)/g) || [];
-        const extracted = matches
-          .map(m => m.slice(1, -1).replace(/[^\x20-\x7EÀ-ÿ]/g, ' ').trim())
-          .filter(s => /[a-zA-ZÀ-ÿ]{3,}/.test(s))
-          .join(' ');
-        return extracted.slice(0, 6000);
-      } catch {
+
+        // Leitura real de páginas PDF usando pdf.js (descompacta streams FlateDecode corretamente)
+        if ((fileName.toLowerCase().endsWith('.pdf') || dataUrl.startsWith('data:application/pdf')) && window.pdfjsLib) {
+          const loadingTask = window.pdfjsLib.getDocument({ data: bytes });
+          const pdf = await loadingTask.promise;
+          let fullText = '';
+          const maxPages = Math.min(pdf.numPages, 12);
+          for (let p = 1; p <= maxPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            const pageStr = content.items.map(item => item.str).join(' ');
+            fullText += pageStr + '\n';
+          }
+          return fullText.replace(/\s+/g, ' ').trim().slice(0, 12000);
+        }
+        return '';
+      } catch (err) {
+        console.warn('Erro ao extrair texto do arquivo:', err);
         return '';
       }
     }
@@ -2900,19 +2924,247 @@
       const clean = (rawText || '')
         .replace(/\r/g, '\n')
         .split(/\n+|(?<=[.!?])\s+/)
-        .map(s => s.trim())
-        .filter(s => s.length >= 28 && s.length <= 220 && /[a-zA-ZÀ-ÿ]{4,}/.test(s));
+        .map(s => s.replace(/\s+/g, ' ').trim())
+        .filter(s => s.length >= 35 && s.length <= 210 && isCleanPortugueseText(s));
 
       const generated = [];
       const usedSentences = new Set();
 
-      // Extrai frases-chave reais do material e cria perguntas de compreensão
+      // Extrai frases-chave reais em português limpo e cria perguntas de compreensão
       for (let i = 0; i < clean.length && generated.length < count; i++) {
         const sentence = clean[i];
         if (usedSentences.has(sentence)) continue;
         usedSentences.add(sentence);
 
-        const words = sentence.split(/\s+/).filter(w => w.replace(/[^a-zA-ZÀ-ÿ]/g, '').length >= 5);
+        const words = sentence.split(/\s+/).filter(w => /^[a-zA-ZÀ-ÿ]{5,}[.,;:!?]?$/.test(w));
+        if (words.length < 3) continue;
+
+        const targetWordRaw = words[Math.floor(words.length / 2)];
+        const targetClean = targetWordRaw.replace(/[.,;:!?]/g, '');
+        if (targetClean.length < 5 || !/^[a-zA-ZÀ-ÿ]+$/.test(targetClean)) continue;
+
+        const masked = sentence.replace(targetClean, '__________');
+        if (!isCleanPortugueseText(masked)) continue;
+
+        const distractorsPool = ['tradição humana', 'esforço próprio', 'costume passageiro', 'sabedoria secular', 'indiferença espiritual', 'mera formalidade'];
+        const distractors = distractorsPool.filter(d => d.toLowerCase() !== targetClean.toLowerCase()).slice(0, 3);
+
+        const options = [targetClean, ...distractors];
+        const correctIndex = (generated.length) % 4;
+        const temp = options[0];
+        options[0] = options[correctIndex];
+        options[correctIndex] = temp;
+
+        generated.push({
+          id: 'qz_' + Date.now() + '_' + generated.length,
+          sourceType,
+          sourceTitle: metaTitle,
+          question: `De acordo com "${metaTitle}", qual termo completa corretamente a afirmação: "${masked}"?`,
+          options,
+          correctIndex,
+          explanation: `Trecho original do material: "${sentence}"`,
+          author: `${session.name} (Auto)`,
+          createdAt: Date.now()
+        });
+      }
+
+      // Completa até a quantidade solicitada com perguntas estruturadas sobre o tema/passagem
+      while (generated.length < count) {
+        const idx = generated.length + 1;
+        generated.push({
+          id: 'qz_' + Date.now() + '_' + idx,
+          sourceType,
+          sourceTitle: metaTitle,
+          question: `Sobre o ensino apresentado em "${metaTitle}" (Questão ${idx}), qual deve ser a atitude do cristão à luz das Escrituras?`,
+          options: [
+            'Ouvir apenas por obrigação sem aplicar no dia a dia',
+            'Examinar nas Escrituras, crer com humildade e praticar em obediência a Cristo',
+            'Depender exclusivamente de esforços humanos para alcançar a graça',
+            'Guardar o ensino apenas para si sem compartilhar com a igreja'
+          ],
+          correctIndex: 1,
+          explanation: `Baseado no material "${metaTitle}" (IPB Vila Ré) — à luz de Tiago 1:22 e Atos 17:11.`,
+          author: `${session.name} (Auto)`,
+          createdAt: Date.now()
+        });
+      }
+
+      return generated.slice(0, count);
+    }
+
+    async function runAutoGenerateQuiz() {
+      if (!(session.role === 'admin' || session.role === 'teacher')) return;
+      const sourceVal = document.getElementById('autoQzSourceSelect')?.value || '';
+      const count = Number(document.getElementById('autoQzCountSelect')?.value || 3);
+      const [kind, id] = sourceVal.split('|');
+
+      const loadingEl = document.getElementById('autoQzLoading');
+      const btnEl = document.getElementById('btnRunAutoQz');
+      if (loadingEl) loadingEl.classList.remove('hidden');
+      if (btnEl) btnEl.disabled = true;
+
+      let metaTitle = '';
+      let rawText = '';
+      let sourceType = 'estudo';
+      let fileDataUrl = null;
+      let fileName = '';
+
+      if (kind === 'lesson') {
+        const l = state.lessons?.[id];
+        if (!l) {
+          if (loadingEl) loadingEl.classList.add('hidden');
+          if (btnEl) btnEl.disabled = false;
+          return showToast('Estudo não encontrado.');
+        }
+        const cls = state.classes.find(c => c.id === l.classId);
+        metaTitle = `📖 Estudo (${cls ? cls.name : 'Classe'}): ${l.title}`;
+        sourceType = 'estudo';
+        fileDataUrl = l.fileData;
+        fileName = l.fileName || '';
+        const extracted = await extractReadableTextFromDataUrl(fileDataUrl, fileName);
+        rawText = `${l.title}\n${l.notes || ''}\n${extracted}`;
+      } else {
+        const s = (state.sermons || []).find(x => x.id === id);
+        if (!s) {
+          if (loadingEl) loadingEl.classList.add('hidden');
+          if (btnEl) btnEl.disabled = false;
+          return showToast('Pregação não encontrada.');
+        }
+        metaTitle = `🎙️ Pregação: ${s.title}`;
+        sourceType = 'pregacao';
+        fileDataUrl = s.fileData;
+        fileName = s.fileName || '';
+        const extracted = await extractReadableTextFromDataUrl(fileDataUrl, fileName);
+        rawText = `${s.title}\nPregador: ${s.preacher}\nTexto Bíblico: ${s.passage || ''}\n${extracted}`;
+      }
+
+      let newQuestions = [];
+
+      // Tenta análise avançada via Gemini API (inclusive leitura direta de PDF em base64)
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const parts = [{
+          text: `Você é um professor presbiteriano da Escola Bíblica Dominical (IPB Vila Ré). Analise o conteúdo abaixo do material "${metaTitle}" e crie exatamente ${count} perguntas de múltipla escolha (4 alternativas cada, índices 0 a 3) baseadas fielmente no estudo/pregação.\n\nConteúdo textual:\n${rawText.slice(0, 8000)}`
+        }];
+
+        if (fileDataUrl && fileDataUrl.startsWith('data:application/pdf;base64,')) {
+          parts.push({
+            inlineData: {
+              mimeType: 'application/pdf',
+              data: fileDataUrl.split(',')[1]
+            }
+          });
+        }
+
+        const payload = {
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  question: { type: 'STRING' },
+                  options: { type: 'ARRAY', items: { type: 'STRING' } },
+                  correctIndex: { type: 'INTEGER' },
+                  explanation: { type: 'STRING' }
+                },
+                required: ['question', 'options', 'correctIndex', 'explanation']
+              }
+            }
+          }
+        };
+
+        const resp = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (resp.ok) {
+          const data = await resp.json();
+          const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const parsed = jsonText ? JSON.parse(jsonText) : [];
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            newQuestions = parsed.slice(0, count).map((item, idx) => ({
+              id: 'qz_' + Date.now() + '_' + idx,
+              sourceType,
+              sourceTitle: metaTitle,
+              question: item.question,
+              options: (item.options || []).slice(0, 4),
+              correctIndex: Math.min(3, Math.max(0, Number(item.correctIndex || 0))),
+              explanation: item.explanation || '',
+              author: `${session.name} (IA)`,
+              createdAt: Date.now()
+            }));
+          }
+        }
+      } catch {
+        // Fallback automático caso esteja offline ou fora do ambiente com chave runtime
+      }
+
+      if (newQuestions.length === 0) {
+        newQuestions = buildLocalSmartQuestions(metaTitle, rawText, sourceType, count);
+      }
+
+      if (!Array.isArray(state.quizQuestions)) state.quizQuestions = [];
+      state.quizQuestions = [...newQuestions, ...state.quizQuestions];
+
+      await saveState();
+      closeModal();
+      renderQuizAndRanking();
+      showToast(`✨ ${newQuestions.length} perguntas geradas com sucesso!`);
+    }
+
+    async function extractReadableTextFromDataUrl(dataUrl, fileName = '') {
+      if (!dataUrl) return '';
+      try {
+        const bytes = decodeBase64ToUint8Array(dataUrl);
+        if (fileName.toLowerCase().endsWith('.txt') || dataUrl.startsWith('data:text/')) {
+          return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+        }
+
+        // Leitura real de PDF via pdf.js (descompacta FlateDecode corretamente)
+        if (window.pdfjsLib && (fileName.toLowerCase().endsWith('.pdf') || dataUrl.startsWith('data:application/pdf'))) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const loadingTask = pdfjsLib.getDocument({ data: bytes });
+          const pdf = await loadingTask.promise;
+          let fullText = '';
+          const maxPages = Math.min(pdf.numPages, 12);
+          for (let p = 1; p <= maxPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            const pageStr = content.items.map(item => item.str).join(' ');
+            fullText += pageStr + '\n';
+          }
+          return fullText.replace(/\s+/g, ' ').trim().slice(0, 12000);
+        }
+        return '';
+      } catch (e) {
+        console.warn('Falha ao extrair texto do PDF:', e);
+        return '';
+      }
+    }
+
+    function buildLocalSmartQuestions(metaTitle, rawText, sourceType, count) {
+      const clean = (rawText || '')
+        .replace(/\r/g, '\n')
+        .split(/\n+|(?<=[.!?])\s+/)
+        .map(s => s.replace(/\s+/g, ' ').trim())
+        .filter(s => s.length >= 35 && s.length <= 230 && isCleanPortugueseText(s));
+
+      const generated = [];
+      const usedSentences = new Set();
+
+      // Extrai frases-chave legíveis em português do material e cria perguntas de compreensão
+      for (let i = 0; i < clean.length && generated.length < count; i++) {
+        const sentence = clean[i];
+        if (usedSentences.has(sentence)) continue;
+        usedSentences.add(sentence);
+
+        const words = sentence.split(/\s+/).filter(w => /^[a-zA-ZÀ-ÿ]{5,}$/.test(w.replace(/[.,;:!?"'()]/g, '')));
         if (words.length < 3) continue;
 
         const targetWordRaw = words[Math.floor(words.length / 2)];
@@ -2925,7 +3177,6 @@
 
         const options = [targetClean, ...distractors];
         const correctIndex = (generated.length) % 4;
-        // Posiciona a resposta correta no índice sorteado
         const temp = options[0];
         options[0] = options[correctIndex];
         options[correctIndex] = temp;
@@ -2979,6 +3230,11 @@
       let fileDataUrl = null;
       let fileName = '';
 
+      const loadingEl = document.getElementById('autoQzLoading');
+      const btnEl = document.getElementById('btnRunAutoQz');
+      if (loadingEl) loadingEl.classList.remove('hidden');
+      if (btnEl) btnEl.disabled = true;
+
       if (kind === 'lesson') {
         const l = state.lessons?.[id];
         if (!l) return showToast('Estudo não encontrado.');
@@ -2987,7 +3243,7 @@
         sourceType = 'estudo';
         fileDataUrl = l.fileData;
         fileName = l.fileName || '';
-        const extracted = extractReadableTextFromDataUrl(fileDataUrl, fileName);
+        const extracted = await extractReadableTextFromDataUrl(fileDataUrl, fileName);
         rawText = `${l.title}\n${l.notes || ''}\n${extracted}`;
       } else {
         const s = (state.sermons || []).find(x => x.id === id);
@@ -2996,14 +3252,9 @@
         sourceType = 'pregacao';
         fileDataUrl = s.fileData;
         fileName = s.fileName || '';
-        const extracted = extractReadableTextFromDataUrl(fileDataUrl, fileName);
+        const extracted = await extractReadableTextFromDataUrl(fileDataUrl, fileName);
         rawText = `${s.title}\nPregador: ${s.preacher}\nTexto Bíblico: ${s.passage || ''}\n${extracted}`;
       }
-
-      const loadingEl = document.getElementById('autoQzLoading');
-      const btnEl = document.getElementById('btnRunAutoQz');
-      if (loadingEl) loadingEl.classList.remove('hidden');
-      if (btnEl) btnEl.disabled = true;
 
       let newQuestions = [];
 
