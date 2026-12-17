@@ -2146,16 +2146,10 @@
         `• Data: ${dt.split('-').reverse().join('/')}\n` +
         `• Acesse no App: ${appUrl}`
       );
-      openModal(`
-        <div class="space-y-3.5 text-center">
-          <h3 class="text-base font-extrabold text-ipb-green">✅ Estudo Publicado!</h3>
-          <p class="text-xs text-slate-600">Deseja avisar a turma no grupo do WhatsApp com o link do aplicativo?</p>
-          <a href="https://wa.me/?text=${msg}" target="_blank" onclick="closeModal()" class="block w-full bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl shadow-md">
-            💬 Avisar no Grupo do WhatsApp
-          </a>
-          <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Fechar</button>
-        </div>
-      `);
+      const waUrl = `https://wa.me/${ADMIN_RESET_WHATSAPP}?text=${msg}`;
+      closeModal();
+      showToast('Estudo salvo! Abrindo WhatsApp...');
+      setTimeout(() => { window.open(waUrl, '_blank'); }, 300);
     }
 
     function downloadLessonFile(lessonKey) {
@@ -2274,16 +2268,10 @@
         `${passage ? `• Texto Base: ${passage}\n` : ''}` +
         `• Acesse no App: ${appUrl}`
       );
-      openModal(`
-        <div class="space-y-3.5 text-center">
-          <h3 class="text-base font-extrabold text-ipb-green">✅ Pregação Publicada!</h3>
-          <p class="text-xs text-slate-600">Deseja avisar o grupo do WhatsApp com o link do aplicativo?</p>
-          <a href="https://wa.me/?text=${msg}" target="_blank" onclick="closeModal()" class="block w-full bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl shadow-md">
-            💬 Avisar no Grupo do WhatsApp
-          </a>
-          <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Fechar</button>
-        </div>
-      `);
+      const waUrl = `https://wa.me/${ADMIN_RESET_WHATSAPP}?text=${msg}`;
+      closeModal();
+      showToast('Pregação salva! Abrindo WhatsApp...');
+      setTimeout(() => { window.open(waUrl, '_blank'); }, 300);
     }
 
     function downloadSermonFile(id) {
