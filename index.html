@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <!-- METADADOS, PWA E BIBLIOTECAS EXTERNAS (TAILWIND, PDF.JS E FONTES) -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1B4D3E" />
@@ -14,6 +15,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
+    // Configuração do worker do PDF.js e paleta de cores institucionais da IPB
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
@@ -35,6 +37,7 @@
       }
     }
   </script>
+  <!-- ESTILOS GLOBAIS MOBILE (SAFE-AREA, SCROLL E ANIMAÇÕES DA SPLASH) -->
   <style>
     html, body {
       min-height: 100dvh;
@@ -90,12 +93,12 @@
       <div class="w-52 h-2 bg-black/25 rounded-full overflow-hidden mt-6 p-0.5">
         <div class="h-full bg-emerald-300 rounded-full animate-progress"></div>
       </div>
-      <p id="splashStatus" class="text-xs text-emerald-100/90 font-medium mt-3">Carregando cadastros, estudos, fórum e segurança LGPD...</p>
+      <p id="splashStatus" class="text-xs text-emerald-100/90 font-medium mt-3">Carregando cadastros, estudos, quiz e segurança LGPD...</p>
     </div>
     <p class="text-[11px] text-emerald-200/80 text-center max-w-xs leading-relaxed">"Habite, ricamente, em vós a palavra de Cristo; instruí-vos e aconselhai-vos mutuamente em toda a sabedoria..." Cl 3:16</p>
   </div>
+  <!-- Temporizador de segurança para ocultar a tela de abertura -->
   <script>
-    // Desbloqueio independente: garante que a splashScreen sempre feche em até 2,2s no celular
     setTimeout(function () {
       var s = document.getElementById('splashScreen');
       if (s) {
@@ -107,7 +110,7 @@
   </script>
 
   <!-- ======================================================================= -->
-  <!-- CABEÇALHO SUPERIOR FIXO                                                 -->
+  <!-- CABEÇALHO SUPERIOR FIXO (IDENTIFICAÇÃO, LOGIN E SELETOR DE DOMINGO)     -->
   <!-- ======================================================================= -->
   <header class="bg-ipb-green text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
@@ -154,10 +157,9 @@
   <!-- ======================================================================= -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    <!-- ===================================================================== -->
-    <!-- ABA 1: CLASSES, ANIVERSARIANTES E GOVERNANÇA                          -->
-    <!-- ===================================================================== -->
+    <!-- ABA 1: CLASSES, ANIVERSARIANTES DO DIA E PAINEL ADMIN -->
     <section id="tab-classes" class="space-y-4">
+      <!-- Banner de aprovações estruturais pendentes -->
       <div id="pendingApprovalsBanner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-xs font-extrabold text-amber-900">🛡️ Aprovações Pendentes (<span id="pendingCount">0</span>)</h3>
@@ -166,7 +168,7 @@
         <button onclick="openPendingApprovalsModal()" class="bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Revisar</button>
       </div>
 
-      <!-- ANIVERSARIANTES DO DIA (ALUNOS E PROFESSORES) -->
+      <!-- Quadro de aniversariantes do dia (professores e alunos) -->
       <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-3.5 shadow-sm">
         <div class="flex items-center justify-between mb-1">
           <span class="text-[11px] font-extrabold uppercase text-amber-800">🎂 Aniversariantes do Dia</span>
@@ -175,7 +177,7 @@
         <div id="birthdayList" class="text-xs text-slate-700"></div>
       </div>
 
-      <!-- VISÃO EXCLUSIVA DO ALUNO LOGADO -->
+      <!-- Painel individual quando logado como Aluno -->
       <div id="studentRestrictedView" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 space-y-3">
         <div class="flex items-center justify-between">
           <div>
@@ -191,7 +193,7 @@
         <div id="studentOwnReportContent" class="space-y-2.5"></div>
       </div>
 
-      <!-- VISÃO GESTÃO DE CLASSES (VISITANTE, PROFESSOR E ADMIN) -->
+      <!-- Painel geral de classes (Visitante, Professor e Admin) -->
       <div id="classesManagementView" class="space-y-4">
         <div class="grid grid-cols-3 gap-2.5">
           <div class="bg-white p-3 rounded-2xl shadow-sm text-center">
@@ -208,7 +210,7 @@
           </div>
         </div>
 
-        <!-- PAINEL GOVERNANÇA ADMIN + BACKUP (EXCLUSIVO ADMINISTRADOR) -->
+        <!-- Card de governança exclusivo da Superintendência (Admin) -->
         <div id="adminGovernanceCard" class="hidden bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -234,15 +236,13 @@
 
         <div class="flex items-center justify-between">
           <h2 id="classesSectionTitle" class="text-xs font-extrabold text-slate-600 uppercase tracking-wider">Classes da EBD (9)</h2>
-          <button onclick="switchTab('relatorios')" class="text-xs font-bold text-ipb-green">Resumo →</button>
+          <button id="btnQuickSummary" onclick="switchTab('relatorios')" class="text-xs font-bold text-ipb-green">Resumo →</button>
         </div>
         <div id="classesList" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ABA 1B: CHAMADA DA CLASSE                                             -->
-    <!-- ===================================================================== -->
+    <!-- ABA 1B: TELA INTERNA DE CHAMADA DA CLASSE SELECIONADA -->
     <section id="tab-chamada" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-1.5 flex-wrap">
         <button onclick="backToClasses()" class="text-xs font-bold text-ipb-green bg-ipb-light px-3 py-1.5 rounded-xl">← Classes</button>
@@ -258,7 +258,7 @@
           <div>
             <span id="classAgeBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-ipb-light text-ipb-green"></span>
             <h2 id="activeClassName" class="text-lg font-extrabold text-slate-800 mt-1"></h2>
-            <p id="activeClassTeacher" class="text-xs text-slate-500"></p>
+            <div id="activeClassTeacher" class="text-xs text-slate-500"></div>
           </div>
           <div class="text-right">
             <span id="classAttendanceCounter" class="text-lg font-extrabold text-ipb-green">0/0</span>
@@ -279,9 +279,7 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ABA 2: PORTAL DE ESTUDOS                                              -->
-    <!-- ===================================================================== -->
+    <!-- ABA 2: PORTAL DE ESTUDOS (MATERIAIS DAS CLASSES) -->
     <section id="tab-estudo" class="hidden space-y-3">
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2">
         <div class="flex justify-between items-center">
@@ -295,9 +293,7 @@
       <div id="studentMaterialsList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ABA 3: PREGAÇÕES & ESBOÇOS                                            -->
-    <!-- ===================================================================== -->
+    <!-- ABA 3: PREGAÇÕES & ESBOÇOS DO PÚLPITO -->
     <section id="tab-pregacoes" class="hidden space-y-3">
       <div class="flex items-center justify-between">
         <div>
@@ -309,25 +305,7 @@
       <div id="sermonsList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ABA 4: FÓRUM (PERGUNTAS E RESPOSTAS)                                  -->
-    <!-- ===================================================================== -->
-    <section id="tab-forum" class="hidden space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-800">Fórum • Perguntas & Respostas</h2>
-          <p class="text-[11px] text-slate-500">Tire dúvidas das lições e interaja com a EBD</p>
-        </div>
-        <button onclick="openNewQuestionModal()" class="text-xs font-bold bg-ipb-green text-white px-3 py-2 rounded-xl shadow-sm active:scale-95 transition shrink-0">
-          + Perguntar
-        </button>
-      </div>
-      <div id="forumList" class="space-y-3"></div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- ABA 5: DICAS TEOLÓGICAS (LIVROS, ARTIGOS E MÚSICAS)                   -->
-    <!-- ===================================================================== -->
+    <!-- ABA 4: DICAS TEOLÓGICAS (LIVROS, ARTIGOS E MÚSICAS) -->
     <section id="tab-dicas" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -349,9 +327,7 @@
       <div id="tipsList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ABA 6: MURAL DE AVISOS & FOLDERS                                      -->
-    <!-- ===================================================================== -->
+    <!-- ABA 5: MURAL DE AVISOS & FOLDERS -->
     <section id="tab-avisos" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -366,9 +342,7 @@
       <div id="noticesList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ABA 7: QUIZ BÍBLICO & RANKING (BASEADO NOS ESTUDOS E PREGAÇÕES)       -->
-    <!-- ===================================================================== -->
+    <!-- ABA 6: QUIZ BÍBLICO & RANKING SEMANAL -->
     <section id="tab-quiz" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -385,7 +359,7 @@
         </div>
       </div>
 
-      <!-- Alternador entre Responder Quiz e Ranking -->
+      <!-- Alternador entre Responder Perguntas e Ranking -->
       <div class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
         <button onclick="setQuizSubTab('questions')" id="quizSubBtn-questions" class="py-2 rounded-xl text-xs font-extrabold bg-ipb-green text-white transition">
           ❓ Perguntas (<span id="quizCountBadge">0</span>)
@@ -395,16 +369,11 @@
         </button>
       </div>
 
-      <!-- Lista de Perguntas do Quiz -->
       <div id="quizQuestionsView" class="space-y-3"></div>
-
-      <!-- Ranking de Pontuação -->
       <div id="quizRankingView" class="hidden space-y-3"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ABA 8: RELATÓRIOS CONSOLIDADOS (SUPERINTENDÊNCIA)                     -->
-    <!-- ===================================================================== -->
+    <!-- ABA 7: RELATÓRIOS CONSOLIDADOS (EXCLUSIVO ADMINISTRADOR) -->
     <section id="tab-relatorios" class="hidden space-y-3">
       <div class="bg-white p-4 rounded-2xl shadow-sm">
         <div class="flex justify-between items-center mb-2">
@@ -431,10 +400,10 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- BARRA DE NAVEGAÇÃO INFERIOR (8 ABAS)                                    -->
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR                                             -->
   <!-- ======================================================================= -->
   <nav class="bottom-nav fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 shadow-lg">
-    <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-8 h-16">
+    <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-7 h-16">
       <button onclick="switchTab('classes')" id="nav-classes" class="flex flex-col items-center justify-center gap-0.5 text-ipb-green font-bold">
         <span class="text-sm leading-none">📋</span>
         <span id="navClassesLabel" class="text-[8.5px]">Classes</span>
@@ -450,10 +419,6 @@
       <button onclick="switchTab('quiz')" id="nav-quiz" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
         <span class="text-sm leading-none">🏆</span>
         <span class="text-[8.5px]">Quiz</span>
-      </button>
-      <button onclick="switchTab('forum')" id="nav-forum" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
-        <span class="text-sm leading-none">💬</span>
-        <span class="text-[8.5px]">Fórum</span>
       </button>
       <button onclick="switchTab('dicas')" id="nav-dicas" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
         <span class="text-sm leading-none">📚</span>
@@ -472,7 +437,7 @@
   </nav>
 
   <!-- ======================================================================= -->
-  <!-- MODAL GENÉRICO E NOTIFICAÇÃO TOAST                                      -->
+  <!-- MODAIS GLOBAIS, TOAST E BLOQUEIOS DE MANUTENÇÃO / APARELHO              -->
   <!-- ======================================================================= -->
   <div id="modalBackdrop" onclick="if(event.target===this) closeModal()" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
     <div id="modalContent" class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[88dvh] overflow-y-auto"></div>
@@ -480,9 +445,7 @@
 
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-xs"></div>
 
-  <!-- ======================================================================= -->
-  <!-- OVERLAY DE MODO MANUTENÇÃO (BLOQUEIO PARA VISITANTES/ALUNOS/PROFESSORES)-->
-  <!-- ======================================================================= -->
+  <!-- Tela de bloqueio quando o Modo Manutenção estiver ativo -->
   <div id="maintenanceOverlay" class="hidden fixed inset-0 z-40 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-5">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-4">
       <div class="w-16 h-16 bg-amber-100 text-amber-700 rounded-2xl mx-auto flex items-center justify-center text-3xl shadow-inner">
@@ -502,9 +465,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- BLOQUEIO DE AUTORIZAÇÃO DO APARELHO (PIN DE INSTALAÇÃO 1864)            -->
-  <!-- ======================================================================= -->
+  <!-- Tela de autorização inicial do aparelho (PIN 1864) -->
   <div id="installGateOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-4">
       <div class="w-16 h-16 bg-ipb-light text-ipb-green rounded-2xl mx-auto flex items-center justify-center text-3xl shadow-inner">
@@ -525,10 +486,11 @@
     </div>
   </div>
 
+  <!-- ======================================================================= -->
+  <!-- LÓGICA PRINCIPAL DO APLICATIVO (JAVASCRIPT)                             -->
+  <!-- ======================================================================= -->
   <script>
-    // =========================================================================
-    // 1. CONSTANTES DE SEGURANÇA, TIMEOUT DE 5 MIN E ESTADO INICIAL (LGPD)
-    // =========================================================================
+    // 1. Constantes de segurança, credenciais e estado padrão
     const DB_NAME = 'EBD_IPB_VilaRe_DB';
     const STORE_NAME = 'app_data';
     const STORAGE_KEY = 'ebd_ipb_vilare_master_data';
@@ -540,7 +502,6 @@
     const TIMEOUT_5_MIN_MS = 5 * 60 * 1000;
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    // Configuração padrão de manutenção (pode ser ativada pelo Admin no painel ou aqui no código)
     const DEFAULT_MAINTENANCE = {
       enabled: false,
       message: 'Estamos realizando melhorias e atualizações na Escola Bíblica Dominical. Voltaremos em breve!',
@@ -584,17 +545,6 @@
           createdAt: Date.now()
         }
       ],
-      forumQuestions: [
-        {
-          id: 'fq_init_1',
-          author: 'Superintendência IPB',
-          roleLabel: 'Superintendência',
-          classTag: 'Geral / Congregação',
-          question: 'Bem-vindos ao Fórum da EBD! Qual lição ou passagem bíblica mais edificou sua semana?',
-          createdAt: Date.now(),
-          replies: []
-        }
-      ],
       tips: [
         {
           id: 'tip_init_1',
@@ -620,7 +570,7 @@
       quizQuestions: [
         {
           id: 'qz_init_1',
-          sourceType: 'geral',
+          sourceType: 'pregacao',
           sourceTitle: 'Fundamentos da EBD • IPB Vila Ré',
           question: 'Segundo Colossenses 3:16, como a Palavra de Cristo deve habitar em nós?',
           options: [
@@ -641,6 +591,7 @@
       maintenance: { ...DEFAULT_MAINTENANCE }
     };
 
+    // Variáveis globais de estado e sessão ativa
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let dbInstance = null;
     let persistenceBlocked = false;
@@ -651,6 +602,9 @@
     let structuralUnlockedUntil = 0;
     let session = { role: 'guest', name: 'Visitante', classId: null, studentId: null, teacherId: null, expiresAt: 0 };
 
+    // =========================================================================
+    // 2. PERSISTÊNCIA DE DADOS (INDEXEDDB + LOCALSTORAGE), BACKUP E NORMALIZAÇÃO
+    // 2. Persistência de dados (IndexedDB + localStorage), backup e normalização
     function isStructuralUnlocked() {
       return Date.now() < structuralUnlockedUntil;
     }
@@ -762,7 +716,7 @@
         if (!Array.isArray(c.teachersList) || c.teachersList.length === 0) {
           const names = Array.isArray(c.teachers) && c.teachers.length > 0
             ? c.teachers
-            : (c.teacher ? c.teacher.split('&').map(x => x.trim()).filter(Boolean) : []);
+            : (c.teacher ? c.teacher.split(/&|•/).map(x => x.trim()).filter(Boolean) : []);
           c.teachersList = names.map((n, idx) => ({
             id: `${c.id}_t_${idx + 1}`,
             name: n,
@@ -783,19 +737,22 @@
       if (list.length > 0 && list[0].pin) cls.pin = list[0].pin;
     }
 
+    // Utilitários de formatação e seleção de aniversário (apenas Dia e Mês • LGPD)
     function formatBirthdayDayMonth(bday) {
       if (!bday) return '';
       const clean = String(bday).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
-        return `${clean.slice(8, 10)}/${clean.slice(5, 7)}`;
-      }
-      if (/^\d{2}-\d{2}$/.test(clean)) {
-        return `${clean.slice(3, 5)}/${clean.slice(0, 2)}`;
-      }
-      if (/^\d{2}\/\d{2}$/.test(clean)) {
-        return clean;
-      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return `${clean.slice(8, 10)}/${clean.slice(5, 7)}`;
+      if (/^\d{2}-\d{2}$/.test(clean)) return `${clean.slice(3, 5)}/${clean.slice(0, 2)}`;
+      if (/^\d{2}\/\d{2}$/.test(clean)) return clean;
       return '';
+    }
+
+    function normalizeBirthdayStorage(bday) {
+      if (!bday) return '';
+      const clean = String(bday).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return `${clean.slice(5, 7)}-${clean.slice(8, 10)}`;
+      if (/^\d{2}\/\d{2}$/.test(clean)) return `${clean.slice(3, 5)}-${clean.slice(0, 2)}`;
+      return clean;
     }
 
     function buildDayMonthSelects(prefix) {
@@ -840,6 +797,7 @@
       return '••••';
     }
 
+    // Mescla cadastros salvos anteriormente sem perda de dados
     function mergeSavedState(saved) {
       if (!saved || typeof saved !== 'object') return;
       if (Array.isArray(saved.classes) && saved.classes.length > 0) state.classes = saved.classes;
@@ -853,7 +811,6 @@
       if (saved.lessons && typeof saved.lessons === 'object') state.lessons = saved.lessons;
       if (Array.isArray(saved.sermons)) state.sermons = saved.sermons;
       if (Array.isArray(saved.notices)) state.notices = saved.notices;
-      if (Array.isArray(saved.forumQuestions) && saved.forumQuestions.length > 0) state.forumQuestions = saved.forumQuestions;
       if (Array.isArray(saved.tips) && saved.tips.length > 0) state.tips = saved.tips;
       if (Array.isArray(saved.quizQuestions) && saved.quizQuestions.length > 0) state.quizQuestions = saved.quizQuestions;
       if (saved.quizAnswers && typeof saved.quizAnswers === 'object') state.quizAnswers = saved.quizAnswers;
@@ -868,14 +825,7 @@
       normalizeClassesTeachers();
     }
 
-    function normalizeBirthdayStorage(bday) {
-      if (!bday) return '';
-      const clean = String(bday).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return `${clean.slice(5, 7)}-${clean.slice(8, 10)}`;
-      if (/^\d{2}\/\d{2}$/.test(clean)) return `${clean.slice(3, 5)}-${clean.slice(0, 2)}`;
-      return clean;
-    }
-
+    // Remove materiais, sermões e avisos com mais de 30 dias
     function purgeExpiredItems() {
       const now = Date.now();
       state.sermons = (state.sermons || []).filter(s => !s.createdAt || (now - s.createdAt) < THIRTY_DAYS_MS);
@@ -938,8 +888,8 @@
     }
 
     // =========================================================================
-    // 3. AUTORIZAÇÃO DO APARELHO (PIN 1864) & ÍCONE APPLE TOUCH
-    // =========================================================================
+    // 3. AUTORIZAÇÃO DO APARELHO (PIN 1864) E INSTALAÇÃO PWA
+    // 3. Autorização do aparelho (PIN 1864) e instalação PWA
     function isDeviceAuthorized() {
       if (state.deviceAuthorized) return true;
       try {
@@ -1025,8 +975,8 @@
     }
 
     // =========================================================================
-    // 4. UTILITÁRIOS DE DATA, PERMISSÕES, TIMEOUT 5 MIN E AUTENTICAÇÃO
-    // =========================================================================
+    // 4. LOGIN, PERFIS DE ACESSO, TIMEOUT DE 5 MIN E TROCA/RESET DE PIN
+    // 4. Login, perfis de acesso, timeout de 5 min e troca/reset de PIN
     function getDefaultSunday() {
       const d = new Date();
       const diff = d.getDay();
@@ -1280,7 +1230,7 @@
 
     // =========================================================================
     // 4B. CONTROLE DE MODO MANUTENÇÃO (ADMIN LIBERADO)
-    // =========================================================================
+    // 4B. Controle de modo manutenção (Admin liberado)
     function updateMaintenanceOverlay() {
       const overlay = document.getElementById('maintenanceOverlay');
       if (!overlay) return;
@@ -1371,8 +1321,8 @@
     }
 
     // =========================================================================
-    // 5. RENDERIZAÇÃO PRINCIPAL, CLASSES, ANIVERSARIANTES E GOVERNANÇA
-    // =========================================================================
+    // 5. RENDERIZAÇÃO GERAL DAS TELAS, PERMISSÕES E DASHBOARD DE CLASSES
+    // 5. Renderização geral das telas, permissões e dashboard de classes
     function renderAll() {
       const isAdmin = session.role === 'admin';
       const isStudent = session.role === 'student';
@@ -1396,16 +1346,17 @@
       const navClassesLbl = document.getElementById('navClassesLabel');
       if (!showConsolidatedReport) {
         navRel?.classList.add('hidden');
-        navGrid?.classList.remove('grid-cols-8');
-        navGrid?.classList.add('grid-cols-7');
+        navGrid?.classList.remove('grid-cols-7');
+        navGrid?.classList.add('grid-cols-6');
         if (navClassesLbl) navClassesLbl.textContent = isStudent ? 'Frequência' : 'Classes';
       } else {
         navRel?.classList.remove('hidden');
-        navGrid?.classList.remove('grid-cols-7');
-        navGrid?.classList.add('grid-cols-8');
+        navGrid?.classList.remove('grid-cols-6');
+        navGrid?.classList.add('grid-cols-7');
         if (navClassesLbl) navClassesLbl.textContent = 'Classes';
       }
 
+      document.getElementById('btnQuickSummary')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('adminGovernanceCard')?.classList.toggle('hidden', !isAdmin);
       const maintBtn = document.getElementById('btnMaintenanceToggle');
       if (maintBtn) {
@@ -1448,7 +1399,6 @@
       renderStudentPortal();
       renderSermons();
       renderNotices();
-      renderForum();
       renderTips();
       renderQuizAndRanking();
       if (showConsolidatedReport) renderReports();
@@ -1561,11 +1511,11 @@
     }
 
     // =========================================================================
-    // 6. CHAMADA DA CLASSE, ALUNOS, PROFESSORES & GESTÃO ADMIN (LGPD)
-    // =========================================================================
+    // 6. CHAMADA DA CLASSE E CADASTRO/EXCLUSÃO DE ALUNOS E VISITANTES
+    // 6. Chamada da classe e cadastro/exclusão de alunos e visitantes
     function openClass(classId) {
       activeClassId = classId;
-      ['classes', 'chamada', 'estudo', 'pregacoes', 'quiz', 'forum', 'dicas', 'avisos', 'relatorios'].forEach(t => {
+      ['classes', 'chamada', 'estudo', 'pregacoes', 'quiz', 'dicas', 'avisos', 'relatorios'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
       });
       document.getElementById('tab-chamada').classList.remove('hidden');
@@ -1825,35 +1775,32 @@
     }
 
     // =========================================================================
-    // 7. GESTÃO EXCLUSIVA DE PROFESSORES E CLASSES (ADMIN)
-    // =========================================================================
+    // 7. GOVERNANÇA ADMIN: CRIAÇÃO/EDIÇÃO DE CLASSES E PROFESSORES
+    // 7. Governança Admin: criação/edição de classes e professores
     function openCreateClassModal() {
       if (session.role !== 'admin') return;
       const unlocked = isStructuralUnlocked();
       openModal(`
         <div class="space-y-3">
           <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-slate-800">+ Criar Nova Classe</h3>
+            <h3 class="text-base font-extrabold text-slate-800">+ Nova Classe da EBD</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <input type="text" id="newClsName" placeholder="Nome da Classe" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
-          <input type="text" id="newClsAge" placeholder="Faixa Etária / Público" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
-            <p class="text-[10px] font-extrabold uppercase text-slate-500">Professor(a) Inicial (Opcional)</p>
-            <input type="text" id="newClsTeacher" placeholder="Nome do Professor(a)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-1">Aniversário (Dia/Mês)</label>
-                ${buildDayMonthSelects('newClsTeacherBday')}
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-1">PIN Individual</label>
-                <input type="text" inputmode="numeric" maxlength="4" id="newClsPin" value="1010" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center tracking-widest bg-white" />
-              </div>
+          <input type="text" id="newClsName" placeholder="Nome da Classe (Ex.: Novos Convertidos)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+          <input type="text" id="newClsAge" placeholder="Faixa etária / Público (Ex.: Adultos)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          <input type="text" id="newClsTeacher" placeholder="Nome do Professor(a) inicial" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">PIN do Professor (4 dígitos)</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="newClsPin" value="1015" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center tracking-widest" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Aniversário Prof. (Dia/Mês)</label>
+              ${buildDayMonthSelects('newClsBday')}
             </div>
           </div>
-          ${!unlocked ? `<input type="password" inputmode="numeric" id="newClsStructPwd" placeholder="Senha estrutural da Superintendência" class="w-full px-3 py-2.5 rounded-xl border border-amber-300 bg-amber-50/40 text-xs font-bold" />` : `<p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">✓ Sessão estrutural ativa (5 min)</p>`}
-          <button onclick="saveNewClass()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Criar Classe</button>
+          ${!unlocked ? `<input type="password" inputmode="numeric" id="newClsStructPwd" placeholder="Senha estrutural da Superintendência" class="w-full px-3 py-2.5 rounded-xl border border-amber-300 text-xs font-bold" />` : ''}
+          <button onclick="saveNewClass()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl shadow-md">Criar Classe</button>
         </div>
       `);
     }
@@ -1865,123 +1812,107 @@
 
       const name = (document.getElementById('newClsName')?.value || '').trim();
       const age = (document.getElementById('newClsAge')?.value || '').trim() || 'Geral';
-      const tName = (document.getElementById('newClsTeacher')?.value || '').trim();
-      const tBday = readDayMonthSelects('newClsTeacherBday');
-      const pin = (document.getElementById('newClsPin')?.value || '').trim() || '1010';
+      const teacherName = (document.getElementById('newClsTeacher')?.value || '').trim();
+      const pin = (document.getElementById('newClsPin')?.value || '').trim() || '1015';
+      const birthday = readDayMonthSelects('newClsBday');
+
       if (!name) return showToast('Informe o nome da classe.');
 
-      const newCls = {
-        id: 'c_' + Date.now(),
-        name,
-        age,
-        teacher: tName || 'Sem professor definido',
-        pin,
-        teachersList: tName ? [{ id: 't_' + Date.now(), name: tName, birthday: tBday, pin }] : []
-      };
+      const newId = 'c_' + Date.now();
+      const teachersList = teacherName ? [{ id: 't_' + Date.now(), name: teacherName, birthday, pin }] : [];
+      const newCls = { id: newId, name, age, teacher: teacherName || 'Sem professor definido', pin, teachersList };
       syncClassTeacherSummary(newCls);
       state.classes.push(newCls);
+
       await saveState();
       closeModal();
       renderAll();
       showToast('Nova classe criada com sucesso!');
     }
 
-    function openEditClassStructureModal() {
+    function openTeachersManagerModal() {
       if (session.role !== 'admin') return;
-      const cls = state.classes.find(c => c.id === activeClassId);
-      if (!cls) return;
       const unlocked = isStructuralUnlocked();
-      const sortedTeachers = [...(cls.teachersList || [])].sort((a, b) =>
-        (a.name || '').localeCompare(b.name || '', 'pt-BR', { sensitivity: 'base' })
-      );
-
       openModal(`
         <div class="space-y-3.5">
           <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-slate-800">⚙️ Gestão da Sala (Admin)</h3>
+            <h3 class="text-base font-extrabold text-ipb-green">🔑 Professores & Acessos</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1">Nome da Classe</label>
-            <input type="text" id="editClsName" value="${cls.name}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1">Faixa Etária</label>
-            <input type="text" id="editClsAge" value="${cls.age}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
+          <p class="text-[11px] text-slate-500">Por privacidade (LGPD), os PINs cadastrados ficam ocultos. Você pode cadastrar novos professores, excluir ou gerar reset.</p>
 
-          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
-            <p class="text-[11px] font-extrabold text-slate-700">👩‍🏫 Professores desta Classe (Ordem Alfabética)</p>
-            <div class="space-y-1.5">
-              ${sortedTeachers.map(t => {
-                const bday = formatBirthdayDayMonth(t.birthday);
-                return `
-                  <div class="flex items-center justify-between bg-white px-2.5 py-2 rounded-xl border border-slate-200 text-xs gap-1.5">
-                    <div class="min-w-0">
-                      <p class="font-bold text-slate-800 truncate">${t.name}</p>
-                      <p class="text-[10px] text-slate-400">${bday ? `🎂 ${bday} • ` : ''}PIN oculto (LGPD)</p>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                      <button onclick="resetTeacherPin('${cls.id}', '${t.id}')" class="bg-amber-50 text-amber-800 font-bold px-2 py-1 rounded-lg text-[10px]">🔄 Reset</button>
-                      <button onclick="confirmDeleteTeacher('${cls.id}', '${t.id}', 'classModal')" class="bg-rose-50 text-rose-600 font-bold px-2 py-1 rounded-lg text-[10px]">Excluir</button>
-                    </div>
-                  </div>
-                `;
-              }).join('') || '<p class="text-[11px] text-slate-400">Nenhum professor cadastrado.</p>'}
-            </div>
-
-            <div class="pt-2 border-t border-slate-200 space-y-1.5">
-              <p class="text-[10px] font-extrabold text-ipb-green uppercase">+ Adicionar Novo Professor(a)</p>
-              <input type="text" id="addTeacherInClassInput" placeholder="Nome completo do professor(a)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
-              <div class="grid grid-cols-2 gap-1.5">
-                <div>
-                  <label class="block text-[9px] font-bold text-slate-400 mb-0.5">Aniversário (Dia/Mês)</label>
-                  ${buildDayMonthSelects('addTeacherBdayInClass')}
-                </div>
-                <div>
-                  <label class="block text-[9px] font-bold text-slate-400 mb-0.5">PIN Individual (4 díg.)</label>
-                  <input type="text" inputmode="numeric" maxlength="4" id="addTeacherPinInClass" placeholder="Ex: 1025" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center tracking-widest bg-white" />
-                </div>
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-2">
+            <p class="text-[11px] font-extrabold text-ipb-green uppercase">+ Cadastrar Novo Professor(a)</p>
+            <select id="mgrClassSelect" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              ${state.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+            </select>
+            <input type="text" id="mgrTeacherName" placeholder="Nome completo do(a) Professor(a)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[9px] font-bold text-slate-500 mb-0.5">PIN Individual (4 dígitos)</label>
+                <input type="text" inputmode="numeric" maxlength="4" id="mgrTeacherPin" value="${Math.floor(1100 + Math.random() * 8800)}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center tracking-widest bg-white" />
               </div>
-              <button onclick="addTeacherToClass('${cls.id}', 'classModal')" class="w-full bg-ipb-green text-white text-xs font-bold py-2 rounded-xl">+ Cadastrar Professor</button>
+              <div>
+                <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Aniversário (Dia/Mês)</label>
+                ${buildDayMonthSelects('mgrTeacherBday')}
+              </div>
             </div>
+            ${!unlocked ? `<input type="password" inputmode="numeric" id="mgrStructPwd" placeholder="Senha estrutural da Superintendência" class="w-full px-2.5 py-2 rounded-xl border border-amber-300 text-xs font-bold bg-white" />` : ''}
+            <button onclick="addTeacherFromManager()" class="w-full bg-ipb-green text-white text-xs font-bold py-2.5 rounded-xl shadow-sm">Salvar Professor(a)</button>
           </div>
 
-          ${!unlocked ? `<input type="password" inputmode="numeric" id="editClsStructPwd" placeholder="Senha estrutural da Superintendência" class="w-full px-3 py-2.5 rounded-xl border border-amber-300 bg-amber-50/40 text-xs font-bold" />` : `<p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">✓ Sessão estrutural ativa (5 min)</p>`}
-          <button onclick="saveClassStructure('${cls.id}')" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Salvar Alterações da Sala</button>
+          <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+            ${state.classes.map(c => {
+              const sorted = [...(c.teachersList || [])].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'pt-BR'));
+              return `
+                <div class="border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+                  <p class="text-xs font-extrabold text-slate-800">${c.name}</p>
+                  ${sorted.length ? sorted.map(t => {
+                    const bday = formatBirthdayDayMonth(t.birthday);
+                    return `
+                      <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg">
+                        <div class="min-w-0">
+                          <p class="text-xs font-bold text-slate-700 truncate">${t.name}</p>
+                          <p class="text-[10px] text-slate-400">PIN: •••• ${bday ? `• 🎂 ${bday}` : ''}</p>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button onclick="resetTeacherPin('${c.id}', '${t.id}')" title="Resetar PIN" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold">🔄 Reset</button>
+                          <button onclick="promptDeleteTeacher('${c.id}', '${t.id}')" title="Excluir professor" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">🗑️</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('') : '<p class="text-[11px] text-slate-400 italic">Sem professor cadastrado.</p>'}
+                </div>
+              `;
+            }).join('')}
+          </div>
         </div>
       `);
     }
 
-    async function addTeacherToClass(classId, origin) {
+    async function addTeacherFromManager() {
       if (session.role !== 'admin') return;
+      const pwd = document.getElementById('mgrStructPwd')?.value || '';
+      if (!checkAndUnlockStructural(pwd)) return showToast('Senha estrutural incorreta.');
+
+      const classId = document.getElementById('mgrClassSelect')?.value;
+      const name = (document.getElementById('mgrTeacherName')?.value || '').trim();
+      const pin = (document.getElementById('mgrTeacherPin')?.value || '').trim();
+      const birthday = readDayMonthSelects('mgrTeacherBday');
+
+      if (!name) return showToast('Informe o nome do(a) professor(a).');
+      if (!/^\d{4}$/.test(pin)) return showToast('O PIN deve conter 4 números.');
+
       const cls = state.classes.find(c => c.id === classId);
       if (!cls) return;
-
-      const pwd = document.getElementById(origin === 'classModal' ? 'editClsStructPwd' : 'mgrStructPwd')?.value || '';
-      if (!checkAndUnlockStructural(pwd)) return showToast('Informe a senha estrutural.');
-
-      const name = (document.getElementById(origin === 'classModal' ? 'addTeacherInClassInput' : `mgrAddName_${classId}`)?.value || '').trim();
-      const birthday = readDayMonthSelects(origin === 'classModal' ? 'addTeacherBdayInClass' : `mgrAddBday_${classId}`);
-      const pin = (document.getElementById(origin === 'classModal' ? 'addTeacherPinInClass' : `mgrAddPin_${classId}`)?.value || '').trim();
-
-      if (!name) return showToast('Informe o nome do professor(a).');
-      if (!/^\d{4}$/.test(pin)) return showToast('Informe um PIN numérico de 4 dígitos.');
-
       if (!Array.isArray(cls.teachersList)) cls.teachersList = [];
-      cls.teachersList.push({
-        id: 't_' + Date.now(),
-        name,
-        birthday,
-        pin
-      });
+      cls.teachersList.push({ id: 't_' + Date.now(), name, birthday, pin });
       syncClassTeacherSummary(cls);
 
       await saveState();
       renderAll();
-      if (origin === 'classModal') openEditClassStructureModal();
-      else openTeachersManagerModal();
-      showToast(`Professor(a) ${name} cadastrado(a)! Anote o PIN (${pin}) para entregar ao docente.`);
+      openTeachersManagerModal();
+      showToast(`${name} cadastrado(a)! Anote o PIN (${pin}) para o professor.`);
     }
 
     async function resetTeacherPin(classId, teacherId) {
@@ -1990,37 +1921,34 @@
       const tObj = (cls?.teachersList || []).find(t => t.id === teacherId);
       if (!cls || !tObj) return;
 
-      const newPin = String(Math.floor(1000 + Math.random() * 8999));
+      const newPin = String(Math.floor(1100 + Math.random() * 8800));
       tObj.pin = newPin;
       syncClassTeacherSummary(cls);
       await saveState();
-      renderAll();
 
       const appUrl = window.location.href.split('#')[0];
       const msg = encodeURIComponent(
-        `Olá, ${tObj.name}! Seu acesso de Professor(a) na *EBD • IPB Vila Ré* (${cls.name}) foi redefinido.\n` +
+        `Olá, ${tObj.name}! Seu acesso de Professor(a) à *EBD • IPB Vila Ré* (${cls.name}) foi redefinido.\n` +
         `• Novo PIN: *${newPin}*\n` +
-        `• Link do App: ${appUrl}\n` +
-        `_(Você pode alterar esse PIN no botão Perfil após entrar)_`
+        `• Link do App: ${appUrl}`
       );
 
       openModal(`
         <div class="space-y-3.5 text-center">
           <h3 class="text-base font-extrabold text-ipb-green">🔄 PIN do Professor Redefinido</h3>
-          <p class="text-xs text-slate-600">Novo PIN gerado para <b>${tObj.name}</b> (${cls.name}):</p>
+          <p class="text-xs text-slate-600">Novo PIN temporário para <b>${tObj.name}</b> (${cls.name}):</p>
           <div class="bg-emerald-50 border border-emerald-200 rounded-2xl py-3 text-2xl font-extrabold text-ipb-green tracking-[0.35em]">
             ${newPin}
           </div>
-          <p class="text-[11px] text-slate-500">Por privacidade (LGPD), o PIN não ficará exposto nas listas.</p>
-          <a href="https://wa.me/?text=${msg}" target="_blank" onclick="closeModal()" class="block w-full bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl shadow-md">
-            💬 Compartilhar no WhatsApp (Escolher Contato)
+          <a href="https://wa.me/?text=${msg}" target="_blank" onclick="openTeachersManagerModal()" class="block w-full bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl shadow-md">
+            💬 Compartilhar no WhatsApp
           </a>
-          <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Fechar</button>
+          <button onclick="openTeachersManagerModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Voltar</button>
         </div>
       `);
     }
 
-    function confirmDeleteTeacher(classId, teacherId, origin) {
+    function promptDeleteTeacher(classId, teacherId) {
       if (session.role !== 'admin') return;
       const cls = state.classes.find(c => c.id === classId);
       const tObj = (cls?.teachersList || []).find(t => t.id === teacherId);
@@ -2028,392 +1956,311 @@
       const unlocked = isStructuralUnlocked();
 
       openModal(`
-        <div class="space-y-4">
+        <div class="space-y-3.5">
           <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-rose-700">⚠️ Confirmar Exclusão de Professor</h3>
-            <button onclick="${origin === 'classModal' ? 'openEditClassStructureModal()' : 'openTeachersManagerModal()'}" class="text-slate-400 font-bold text-lg">✕</button>
+            <h3 class="text-base font-extrabold text-rose-700">⚠️ Confirmar Exclusão</h3>
+            <button onclick="openTeachersManagerModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-950 space-y-1">
-            <p>Tem certeza que deseja excluir o cadastro abaixo?</p>
-            <p class="font-extrabold text-sm pt-1">👩‍🏫 ${tObj.name}</p>
-            <p class="text-[11px] text-rose-800">Classe: <b>${cls.name}</b></p>
-          </div>
-          ${!unlocked ? `<input type="password" inputmode="numeric" id="confirmDelTeacherPwd" placeholder="Senha estrutural da Superintendência" class="w-full px-3 py-2.5 rounded-xl border border-rose-300 text-xs font-bold" />` : `<p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">✓ Sessão estrutural ativa (5 min)</p>`}
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="${origin === 'classModal' ? 'openEditClassStructureModal()' : 'openTeachersManagerModal()'}" class="bg-slate-100 text-slate-700 text-xs font-bold py-3 rounded-xl">Cancelar</button>
-            <button onclick="executeDeleteTeacher('${classId}', '${teacherId}', '${origin}')" class="bg-rose-600 text-white text-xs font-bold py-3 rounded-xl shadow-sm">Sim, Excluir</button>
+          <p class="text-xs text-slate-600">Tem certeza que deseja excluir o cadastro do(a) professor(a) <b>${tObj.name}</b> da classe <b>${cls.name}</b>?</p>
+          ${!unlocked ? `<input type="password" inputmode="numeric" id="delTeacherStructPwd" placeholder="Senha estrutural da Superintendência" class="w-full px-3 py-2.5 rounded-xl border border-rose-300 text-xs font-bold" />` : ''}
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openTeachersManagerModal()" class="bg-slate-100 text-slate-700 text-xs font-bold py-3 rounded-xl">Cancelar</button>
+            <button onclick="confirmDeleteTeacher('${classId}', '${teacherId}')" class="bg-rose-600 text-white text-xs font-bold py-3 rounded-xl">Sim, Excluir</button>
           </div>
         </div>
       `);
     }
 
-    async function executeDeleteTeacher(classId, teacherId, origin) {
+    async function confirmDeleteTeacher(classId, teacherId) {
       if (session.role !== 'admin') return;
-      const pwd = document.getElementById('confirmDelTeacherPwd')?.value || '';
+      const pwd = document.getElementById('delTeacherStructPwd')?.value || '';
       if (!checkAndUnlockStructural(pwd)) return showToast('Senha estrutural incorreta.');
 
       const cls = state.classes.find(c => c.id === classId);
       if (!cls) return;
       cls.teachersList = (cls.teachersList || []).filter(t => t.id !== teacherId);
       syncClassTeacherSummary(cls);
-
       await saveState();
       renderAll();
-      if (origin === 'classModal') openEditClassStructureModal();
-      else openTeachersManagerModal();
+      openTeachersManagerModal();
       showToast('Professor(a) excluído(a) com sucesso.');
     }
 
-    async function saveClassStructure(classId) {
+    function openEditClassStructureModal() {
       if (session.role !== 'admin') return;
-      const pwd = document.getElementById('editClsStructPwd')?.value || '';
-      if (!checkAndUnlockStructural(pwd)) return showToast('Senha estrutural incorreta.');
-
-      const cls = state.classes.find(c => c.id === classId);
+      const cls = state.classes.find(c => c.id === activeClassId);
       if (!cls) return;
-      cls.name = (document.getElementById('editClsName')?.value || '').trim() || cls.name;
-      cls.age = (document.getElementById('editClsAge')?.value || '').trim() || cls.age;
-      syncClassTeacherSummary(cls);
-
-      await saveState();
-      closeModal();
-      renderAll();
-      showToast('Dados da classe atualizados!');
-    }
-
-    function openTeachersManagerModal() {
-      if (session.role !== 'admin') return;
       const unlocked = isStructuralUnlocked();
       openModal(`
         <div class="space-y-3">
           <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-slate-800">🔑 Professores & Classes (Admin)</h3>
+            <h3 class="text-base font-extrabold text-slate-800">⚙️ Editar Classe</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <p class="text-[11px] text-slate-500">Por segurança (LGPD), os PINs ficam ocultos após o cadastro. Use <b>Reset</b> para gerar novo PIN.</p>
-          ${!unlocked ? `<input type="password" inputmode="numeric" id="mgrStructPwd" placeholder="Senha estrutural da Superintendência" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 text-xs font-bold" />` : `<p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl">✓ Sessão estrutural ativa (5 min)</p>`}
-          <div class="space-y-3 max-h-[56dvh] overflow-y-auto pr-1">
-            ${state.classes.map(c => {
-              const sortedT = [...(c.teachersList || [])].sort((a, b) =>
-                (a.name || '').localeCompare(b.name || '', 'pt-BR', { sensitivity: 'base' })
-              );
-              return `
-                <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-                  <p class="text-xs font-extrabold text-ipb-green">${c.name}</p>
-                  <div class="space-y-1">
-                    ${sortedT.map(t => {
-                      const bday = formatBirthdayDayMonth(t.birthday);
-                      return `
-                        <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs gap-1">
-                          <div class="min-w-0">
-                            <p class="font-bold text-slate-800 truncate">${t.name}</p>
-                            <p class="text-[10px] text-slate-400">${bday ? `🎂 ${bday} • ` : ''}PIN oculto</p>
-                          </div>
-                          <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="resetTeacherPin('${c.id}', '${t.id}')" class="bg-amber-50 text-amber-800 font-bold px-2 py-1 rounded-lg text-[10px]">🔄 Reset</button>
-                            <button onclick="confirmDeleteTeacher('${c.id}', '${t.id}', 'managerModal')" class="bg-rose-50 text-rose-600 font-bold px-2 py-1 rounded-lg text-[10px]">Excluir</button>
-                          </div>
-                        </div>
-                      `;
-                    }).join('') || '<p class="text-[11px] text-slate-400">Sem professor cadastrado.</p>'}
-                  </div>
-                  <div class="pt-1.5 border-t border-slate-200 space-y-1.5">
-                    <input type="text" id="mgrAddName_${c.id}" placeholder="Novo professor(a)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
-                    <div class="grid grid-cols-2 gap-1.5">
-                      ${buildDayMonthSelects(`mgrAddBday_${c.id}`)}
-                      <input type="text" inputmode="numeric" maxlength="4" id="mgrAddPin_${c.id}" placeholder="PIN (4 díg.)" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-center tracking-widest bg-white" />
-                    </div>
-                    <button onclick="addTeacherToClass('${c.id}', 'managerModal')" class="w-full bg-ipb-green text-white text-xs font-bold py-1.5 rounded-lg">+ Cadastrar Professor</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-          <button onclick="closeModal()" class="w-full bg-slate-800 text-white text-xs font-bold py-3 rounded-xl">Concluir</button>
+          <input type="text" id="editClsName" value="${cls.name.replace(/"/g, '&quot;')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          <input type="text" id="editClsAge" value="${cls.age.replace(/"/g, '&quot;')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          ${!unlocked ? `<input type="password" inputmode="numeric" id="editClsStructPwd" placeholder="Senha estrutural da Superintendência" class="w-full px-3 py-2.5 rounded-xl border border-amber-300 text-xs font-bold" />` : ''}
+          <button onclick="saveEditClassStructure()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Salvar Alterações</button>
+          <button onclick="openTeachersManagerModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Gerenciar Professores desta Classe</button>
         </div>
       `);
+    }
+
+    async function saveEditClassStructure() {
+      if (session.role !== 'admin') return;
+      const pwd = document.getElementById('editClsStructPwd')?.value || '';
+      if (!checkAndUnlockStructural(pwd)) return showToast('Senha estrutural incorreta.');
+      const cls = state.classes.find(c => c.id === activeClassId);
+      if (!cls) return;
+      const name = (document.getElementById('editClsName')?.value || '').trim();
+      const age = (document.getElementById('editClsAge')?.value || '').trim();
+      if (!name) return showToast('Nome obrigatório.');
+      cls.name = name;
+      cls.age = age || cls.age;
+      await saveState();
+      closeModal();
+      renderAll();
+      showToast('Classe atualizada!');
     }
 
     function openPendingApprovalsModal() {
-      openModal(`
-        <div class="space-y-3">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-slate-800">🛡️ Aprovações Pendentes</h3>
-            <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
-          </div>
-          <p class="text-xs text-slate-500">Nenhuma pendência externa no momento.</p>
-          <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Fechar</button>
-        </div>
-      `);
+      closeModal();
     }
 
     // =========================================================================
-    // 8. PORTAL DE ESTUDOS (COM DATA E EXPIRAÇÃO 30 DIAS)
-    // =========================================================================
+    // 8. PORTAL DE ESTUDOS (UPLOAD E DOWNLOAD DE PDF/TXT POR CLASSE)
+    // 8. Portal de Estudos (upload e download de PDF/TXT por classe)
     function openLessonModal() {
       if (!canEditClass(activeClassId)) return;
+      const cls = state.classes.find(c => c.id === activeClassId);
       const dt = getSelectedDate();
       openModal(`
         <div class="space-y-3">
           <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-slate-800">📄 Anexar Estudo da Classe</h3>
+            <h3 class="text-base font-extrabold text-slate-800">📖 Lançar Estudo (${cls ? cls.name : ''})</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
+          <p class="text-[11px] text-slate-500">Domingo: <b>${dt.split('-').reverse().join('/')}</b> • Disponível por 30 dias.</p>
+          <input type="text" id="lessonTitleInput" placeholder="Título da Lição / Estudo" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          <textarea id="lessonNotesInput" rows="3" placeholder="Resumo da lição, versículo-chave ou anotações..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
           <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1">Data do Domingo</label>
-            <input type="date" id="lessonDateInput" value="${dt}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Anexar PDF ou TXT (opcional)</label>
+            <input type="file" id="lessonFileInput" accept=".pdf,.txt,application/pdf,text/plain" class="w-full text-xs" />
           </div>
-          <input type="text" id="lessonTitleInput" placeholder="Título da Lição (Ex: Lição 04 - A Graça Soberana)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
-          <textarea id="lessonNotesInput" rows="3" placeholder="Resumo ou texto da lição (opcional se enviar arquivo)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1">Arquivo PDF ou TXT (opcional)</label>
-            <input type="file" id="lessonFileInput" accept=".pdf,.txt" class="w-full text-xs text-slate-500" />
-          </div>
-          <button onclick="saveLessonMaterial()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Publicar Estudo</button>
+          <button onclick="saveLessonMaterial()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl shadow-md">Publicar Estudo</button>
         </div>
       `);
     }
 
     async function saveLessonMaterial() {
       if (!canEditClass(activeClassId)) return;
-      const dt = document.getElementById('lessonDateInput')?.value || getSelectedDate();
       const title = (document.getElementById('lessonTitleInput')?.value || '').trim();
       const notes = (document.getElementById('lessonNotesInput')?.value || '').trim();
       const file = document.getElementById('lessonFileInput')?.files?.[0];
-
       if (!title) return showToast('Informe o título da lição.');
 
       let fileData = null;
-      let fileName = null;
+      let fileName = '';
       if (file) {
-        fileName = file.name;
         fileData = await readFileAsDataURL(file);
+        fileName = file.name;
       }
 
+      const dt = getSelectedDate();
       const key = `${activeClassId}_${dt}`;
       state.lessons[key] = {
+        id: key,
         classId: activeClassId,
         date: dt,
         title,
         notes,
-        fileName,
         fileData,
+        fileName,
         author: session.name,
         createdAt: Date.now()
       };
 
       await saveState();
       closeModal();
-      renderAll();
+      renderClassAttendance();
+      renderStudentPortal();
       showToast('Estudo publicado com sucesso!');
     }
 
+    function downloadLessonFile(lessonKey) {
+      const lesson = state.lessons?.[lessonKey];
+      if (!lesson) return showToast('Estudo não encontrado.');
+      if (lesson.fileData) {
+        const a = document.createElement('a');
+        a.href = lesson.fileData;
+        a.download = lesson.fileName || `${lesson.title}.pdf`;
+        a.click();
+      } else {
+        const txt = `${lesson.title}\nData: ${lesson.date}\n\n${lesson.notes || ''}`;
+        const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${lesson.title}.txt`;
+        a.click();
+      }
+    }
+
     function renderStudentPortal() {
-      const select = document.getElementById('studyClassSelect');
-      if (!select) return;
-      const currentVal = select.value || 'all';
-      select.innerHTML = `<option value="all">Todas as Classes</option>` +
-        state.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-      select.value = currentVal;
+      const sel = document.getElementById('studyClassSelect');
+      const listEl = document.getElementById('studentMaterialsList');
+      if (!sel || !listEl) return;
 
-      const filter = select.value;
-      const entries = Object.entries(state.lessons || {})
-        .filter(([, l]) => filter === 'all' || l.classId === filter)
-        .sort((a, b) => (b[1].date || '').localeCompare(a[1].date || ''));
+      const currentVal = sel.value || (session.role === 'student' && session.classId ? session.classId : 'all');
+      sel.innerHTML = `<option value="all">Todas as Classes</option>` +
+        state.classes.map(c => `<option value="${c.id}" ${currentVal === c.id ? 'selected' : ''}>${c.name}</option>`).join('');
 
-      const container = document.getElementById('studentMaterialsList');
-      if (!container) return;
+      const filterId = sel.value || 'all';
+      const lessons = Object.entries(state.lessons || {})
+        .map(([k, l]) => ({ key: k, ...l }))
+        .filter(l => filterId === 'all' || l.classId === filterId)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-      container.innerHTML = entries.map(([key, l]) => {
+      listEl.innerHTML = lessons.map(l => {
         const cls = state.classes.find(c => c.id === l.classId);
-        const dtBr = l.date ? l.date.split('-').reverse().join('/') : '';
-        const canDel = session.role === 'admin' || (session.role === 'teacher' && session.classId === l.classId);
         return `
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="text-[10px] font-extrabold uppercase bg-ipb-light text-ipb-green px-2 py-0.5 rounded-full">${cls ? cls.name : 'Classe'} • 📅 ${dtBr}</span>
-                <h3 class="text-sm font-extrabold text-slate-800 mt-1">${l.title}</h3>
-              </div>
-              ${canDel ? `<button onclick="deleteLesson('${key}')" class="text-rose-500 text-xs font-bold px-1.5">🗑️</button>` : ''}
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold bg-ipb-light text-ipb-green px-2.5 py-0.5 rounded-full">${cls ? cls.name : 'Classe EBD'}</span>
+              <span class="text-[10px] text-slate-400">${(l.date || '').split('-').reverse().join('/')}</span>
             </div>
-            ${l.notes ? `<p class="text-xs text-slate-600 whitespace-pre-line">${l.notes}</p>` : ''}
+            <h3 class="text-sm font-extrabold text-slate-800">${l.title}</h3>
+            ${l.notes ? `<p class="text-xs text-slate-600 leading-relaxed">${l.notes}</p>` : ''}
             <div class="pt-1 flex items-center justify-between">
               <span class="text-[10px] text-slate-400">Por ${l.author || 'Professor'}</span>
-              ${(l.fileData || l.notes) ? `<button onclick="downloadLessonFile('${key}')" class="bg-ipb-green text-white text-xs font-bold px-3 py-1.5 rounded-xl">📥 Baixar Material</button>` : ''}
+              <button onclick="downloadLessonFile('${l.key}')" class="bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-xs">📥 Baixar Material</button>
             </div>
           </div>
         `;
       }).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhum estudo publicado para este filtro ainda.</p>';
     }
 
-    function downloadLessonFile(key) {
-      const l = state.lessons[key];
-      if (!l) return;
-      const a = document.createElement('a');
-      if (l.fileData) {
-        a.href = l.fileData;
-        a.download = l.fileName || `${l.title}.pdf`;
-      } else {
-        const blob = new Blob([`${l.title}\nData: ${l.date}\n\n${l.notes || ''}`], { type: 'text/plain;charset=utf-8' });
-        a.href = URL.createObjectURL(blob);
-        a.download = `${l.title.replace(/\s+/g, '_')}.txt`;
-      }
-      a.click();
-    }
-
-    async function deleteLesson(key) {
-      delete state.lessons[key];
-      await saveState();
-      renderAll();
-      showToast('Estudo removido.');
-    }
-
     // =========================================================================
-    // 9. PREGAÇÕES & ESBOÇOS (COM DATA E EDIÇÃO)
-    // =========================================================================
-    function openSermonModal(editId = null) {
+    // 9. PREGAÇÕES & ESBOÇOS (PREGADOR E ADMINISTRADOR)
+    // 9. Pregações e Esboços (Pregador e Administrador)
+    function openSermonModal() {
       if (!(session.role === 'admin' || session.role === 'preacher')) return;
-      const existing = editId ? state.sermons.find(s => s.id === editId) : null;
-      const defaultDt = existing?.date || getSelectedDate();
-
       openModal(`
         <div class="space-y-3">
           <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-slate-800">${existing ? '✏️ Editar Pregação' : '🎙️ Subir Pregação / Esboço'}</h3>
+            <h3 class="text-base font-extrabold text-slate-800">🎙️ Publicar Pregação / Esboço</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
+          <input type="text" id="sermonTitleInput" placeholder="Título do Sermão" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          <input type="text" id="sermonPreacherInput" placeholder="Nome do Pregador (Ex.: Rev. Carlos Eduardo)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          <input type="text" id="sermonPassageInput" placeholder="Texto Bíblico Base (Ex.: Romanos 8:1-11)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1">Data da Pregação</label>
-            <input type="date" id="sermonDateInput" value="${defaultDt}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Anexar Esboço em PDF ou TXT (opcional)</label>
+            <input type="file" id="sermonFileInput" accept=".pdf,.txt,application/pdf,text/plain" class="w-full text-xs" />
           </div>
-          <input type="text" id="sermonTitleInput" value="${existing ? existing.title : ''}" placeholder="Título do Sermão" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
-          <input type="text" id="sermonPreacherInput" value="${existing ? existing.preacher : ''}" placeholder="Pregador (Ex: Rev. Carlos Eduardo)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          <input type="text" id="sermonTextInput" value="${existing ? existing.passage : ''}" placeholder="Texto Bíblico Base (Ex: Romanos 8:28-39)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1">${existing ? 'Substituir PDF/TXT (opcional)' : 'Arquivo PDF ou TXT'}</label>
-            <input type="file" id="sermonFileInput" accept=".pdf,.txt" class="w-full text-xs text-slate-500" />
-          </div>
-          <button onclick="saveSermon('${editId || ''}')" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">${existing ? 'Salvar Alterações' : 'Publicar Pregação'}</button>
+          <button onclick="saveNewSermon()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl shadow-md">Publicar Sermão</button>
         </div>
       `);
     }
 
-    async function saveSermon(editId) {
+    async function saveNewSermon() {
       if (!(session.role === 'admin' || session.role === 'preacher')) return;
-      const date = document.getElementById('sermonDateInput')?.value || getSelectedDate();
       const title = (document.getElementById('sermonTitleInput')?.value || '').trim();
-      const preacher = (document.getElementById('sermonPreacherInput')?.value || '').trim() || 'Púlpito IPB Vila Ré';
-      const passage = (document.getElementById('sermonTextInput')?.value || '').trim();
+      const preacher = (document.getElementById('sermonPreacherInput')?.value || '').trim() || session.name;
+      const passage = (document.getElementById('sermonPassageInput')?.value || '').trim();
       const file = document.getElementById('sermonFileInput')?.files?.[0];
-
-      if (!title) return showToast('Informe o título da pregação.');
+      if (!title) return showToast('Informe o título do sermão.');
 
       let fileData = null;
-      let fileName = null;
+      let fileName = '';
       if (file) {
-        fileName = file.name;
         fileData = await readFileAsDataURL(file);
+        fileName = file.name;
       }
 
-      if (editId) {
-        const idx = state.sermons.findIndex(s => s.id === editId);
-        if (idx !== -1) {
-          state.sermons[idx] = {
-            ...state.sermons[idx],
-            date,
-            title,
-            preacher,
-            passage,
-            fileName: fileName || state.sermons[idx].fileName,
-            fileData: fileData || state.sermons[idx].fileData
-          };
-        }
-      } else {
-        state.sermons.unshift({
-          id: 'ser_' + Date.now(),
-          date,
-          title,
-          preacher,
-          passage,
-          fileName,
-          fileData,
-          createdAt: Date.now()
-        });
-      }
+      state.sermons.unshift({
+        id: 'serm_' + Date.now(),
+        title,
+        preacher,
+        passage,
+        date: getSelectedDate(),
+        fileData,
+        fileName,
+        createdAt: Date.now()
+      });
 
       await saveState();
       closeModal();
       renderSermons();
-      showToast(editId ? 'Pregação atualizada!' : 'Pregação publicada!');
+      showToast('Pregação publicada!');
+    }
+
+    function downloadSermonFile(id) {
+      const s = (state.sermons || []).find(x => x.id === id);
+      if (!s) return;
+      if (s.fileData) {
+        const a = document.createElement('a');
+        a.href = s.fileData;
+        a.download = s.fileName || `${s.title}.pdf`;
+        a.click();
+      } else {
+        const txt = `${s.title}\nPregador: ${s.preacher}\nTexto: ${s.passage || ''}`;
+        const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${s.title}.txt`;
+        a.click();
+      }
+    }
+
+    async function deleteSermon(id) {
+      if (!(session.role === 'admin' || session.role === 'preacher')) return;
+      state.sermons = state.sermons.filter(s => s.id !== id);
+      await saveState();
+      renderSermons();
+      showToast('Pregação removida.');
     }
 
     function renderSermons() {
       const canEdit = session.role === 'admin' || session.role === 'preacher';
-      const sorted = [...(state.sermons || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      const container = document.getElementById('sermonsList');
-      if (!container) return;
+      const listEl = document.getElementById('sermonsList');
+      if (!listEl) return;
 
-      container.innerHTML = sorted.map(s => {
-        const dtBr = s.date ? s.date.split('-').reverse().join('/') : '';
-        return `
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  ${dtBr ? `<span class="text-[10px] font-extrabold bg-emerald-50 text-ipb-green px-2 py-0.5 rounded-full">📅 ${dtBr}</span>` : ''}
-                  ${s.passage ? `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">📖 ${s.passage}</span>` : ''}
-                </div>
-                <h3 class="text-sm font-extrabold text-slate-800 mt-1">${s.title}</h3>
-                <p class="text-xs text-slate-500">Pregador: <b>${s.preacher}</b></p>
-              </div>
-              ${canEdit ? `
-                <div class="flex gap-1 shrink-0">
-                  <button onclick="openSermonModal('${s.id}')" class="bg-slate-100 text-slate-700 px-2 py-1 rounded-lg text-xs font-bold">✏️</button>
-                  <button onclick="deleteSermon('${s.id}')" class="bg-rose-50 text-rose-600 px-2 py-1 rounded-lg text-xs font-bold">🗑️</button>
-                </div>
-              ` : ''}
+      listEl.innerHTML = (state.sermons || []).map(s => `
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              ${s.passage ? `<span class="text-[10px] font-extrabold bg-emerald-100 text-ipb-green px-2 py-0.5 rounded-full">📖 ${s.passage}</span>` : ''}
+              <h3 class="text-sm font-extrabold text-slate-800 mt-1">${s.title}</h3>
+              <p class="text-xs text-slate-500">Pregador: <b>${s.preacher}</b></p>
             </div>
-            ${s.fileData ? `<button onclick="downloadSermon('${s.id}')" class="w-full bg-ipb-light text-ipb-green text-xs font-bold py-2 rounded-xl border border-emerald-200">📥 Baixar Esboço (${s.fileName || 'PDF'})</button>` : ''}
+            ${canEdit ? `<button onclick="deleteSermon('${s.id}')" class="bg-rose-50 text-rose-600 px-2 py-1 rounded-lg text-xs font-bold">🗑️</button>` : ''}
           </div>
-        `;
-      }).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhuma pregação publicada ainda.</p>';
-    }
-
-    function downloadSermon(id) {
-      const s = state.sermons.find(x => x.id === id);
-      if (!s || !s.fileData) return;
-      const a = document.createElement('a');
-      a.href = s.fileData;
-      a.download = s.fileName || `${s.title}.pdf`;
-      a.click();
-    }
-
-    async function deleteSermon(id) {
-      state.sermons = state.sermons.filter(s => s.id !== id);
-      await saveState();
-      renderSermons();
-      showToast('Pregação excluída.');
+          <div class="pt-1 flex items-center justify-between">
+            <span class="text-[10px] text-slate-400">${(s.date || '').split('-').reverse().join('/')}</span>
+            <button onclick="downloadSermonFile('${s.id}')" class="bg-ipb-green text-white text-xs font-bold px-3 py-1.5 rounded-xl">📥 Baixar Esboço</button>
+          </div>
+        </div>
+      `).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhuma pregação publicada ainda.</p>';
     }
 
     // =========================================================================
-    // 10. MURAL DE AVISOS & FOLDERS (IMAGEM)
-    // =========================================================================
+    // 10. MURAL DE AVISOS & FOLDERS (ADMIN E PROFESSORES)
+    // 10. Mural de Avisos e Folders (Admin e Professores)
     function openNoticeModal() {
       if (!canManageNotices()) return;
       openModal(`
         <div class="space-y-3">
           <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-slate-800">📢 Novo Aviso Oficial</h3>
+            <h3 class="text-base font-extrabold text-slate-800">📢 Novo Comunicado</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <input type="text" id="noticeTitleInput" placeholder="Título do Aviso" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+          <input type="text" id="noticeTitleInput" placeholder="Título do Aviso" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
           <textarea id="noticeBodyInput" rows="3" placeholder="Texto do comunicado..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
           <div>
-            <label class="block text-[10px] font-bold text-slate-500 mb-1">Anexar Folder / Cartaz (Imagem opcional)</label>
-            <input type="file" id="noticeImageInput" accept="image/*" class="w-full text-xs text-slate-500" />
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Imagem / Arte (opcional)</label>
+            <input type="file" id="noticeImgInput" accept="image/*" class="w-full text-xs" />
           </div>
-          <button onclick="saveNotice(false)" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Publicar no Mural</button>
+          <button onclick="saveNewNotice(false)" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Publicar Aviso</button>
         </div>
       `);
     }
@@ -2426,36 +2273,30 @@
             <h3 class="text-base font-extrabold text-amber-800">🖼️ Publicar Folder / Cartaz</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <p class="text-[11px] text-slate-500">Selecione a imagem do folder da igreja ou evento da EBD:</p>
-          <input type="file" id="folderOnlyImageInput" accept="image/*" class="w-full text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200" />
-          <input type="text" id="folderCaptionInput" placeholder="Legenda curta (opcional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          <button onclick="saveNotice(true)" class="w-full bg-amber-600 text-white text-xs font-bold py-3 rounded-xl">Publicar Folder</button>
+          <input type="text" id="noticeTitleInput" placeholder="Legenda curta (opcional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <input type="file" id="noticeImgInput" accept="image/*" class="w-full text-xs" />
+          <button onclick="saveNewNotice(true)" class="w-full bg-amber-600 text-white text-xs font-bold py-3 rounded-xl">Publicar Folder</button>
         </div>
       `);
     }
 
-    async function saveNotice(isFolderOnly) {
+    async function saveNewNotice(isFolderOnly) {
       if (!canManageNotices()) return;
-      let title = '';
-      let body = '';
-      let file = null;
+      const title = (document.getElementById('noticeTitleInput')?.value || '').trim();
+      const body = (document.getElementById('noticeBodyInput')?.value || '').trim();
+      const imgFile = document.getElementById('noticeImgInput')?.files?.[0];
 
-      if (isFolderOnly) {
-        file = document.getElementById('folderOnlyImageInput')?.files?.[0];
-        title = (document.getElementById('folderCaptionInput')?.value || '').trim();
-        if (!file) return showToast('Selecione a imagem do folder.');
-      } else {
-        title = (document.getElementById('noticeTitleInput')?.value || '').trim();
-        body = (document.getElementById('noticeBodyInput')?.value || '').trim();
-        file = document.getElementById('noticeImageInput')?.files?.[0];
-        if (!title && !file) return showToast('Informe o título ou anexe uma imagem.');
+      if (isFolderOnly && !imgFile) return showToast('Selecione a imagem do folder.');
+      if (!isFolderOnly && !title && !body && !imgFile) return showToast('Preencha o título ou texto do aviso.');
+
+      let imageData = null;
+      if (imgFile) {
+        imageData = await compressImageToDataURL(imgFile);
       }
-
-      const imageData = file ? await compressImageToDataURL(file) : null;
 
       state.notices.unshift({
         id: 'not_' + Date.now(),
-        title,
+        title: title || (isFolderOnly ? 'Folder Informativo' : 'Aviso EBD'),
         body,
         imageData,
         isFolderOnly,
@@ -2466,157 +2307,40 @@
       await saveState();
       closeModal();
       renderNotices();
-      showToast(isFolderOnly ? 'Folder publicado!' : 'Aviso publicado!');
+      showToast('Publicado no Mural!');
+    }
+
+    async function deleteNotice(id) {
+      if (!canManageNotices()) return;
+      state.notices = state.notices.filter(n => n.id !== id);
+      await saveState();
+      renderNotices();
+      showToast('Aviso removido.');
     }
 
     function renderNotices() {
       const canDel = canManageNotices();
-      const container = document.getElementById('noticesList');
-      if (!container) return;
+      const listEl = document.getElementById('noticesList');
+      if (!listEl) return;
 
-      container.innerHTML = (state.notices || []).map(n => `
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              ${n.title ? `<h3 class="text-sm font-extrabold text-slate-800">${n.title}</h3>` : '<span class="text-[10px] font-bold uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Folder Oficial</span>'}
-              <p class="text-[10px] text-slate-400">Publicado por ${n.author || 'Liderança'}</p>
+      listEl.innerHTML = (state.notices || []).map(n => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+          ${n.imageData ? `<img src="${n.imageData}" alt="${n.title}" class="w-full max-h-96 object-contain bg-slate-50" />` : ''}
+          <div class="p-4 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-slate-800">${n.title}</h3>
+              ${canDel ? `<button onclick="deleteNotice('${n.id}')" class="bg-rose-50 text-rose-600 px-2 py-0.5 rounded-lg text-xs font-bold shrink-0">🗑️</button>` : ''}
             </div>
-            ${canDel ? `<button onclick="deleteNotice('${n.id}')" class="bg-rose-50 text-rose-600 px-2 py-1 rounded-lg text-xs font-bold">🗑️</button>` : ''}
+            ${n.body ? `<p class="text-xs text-slate-600 leading-relaxed">${n.body}</p>` : ''}
+            <p class="text-[10px] text-slate-400 pt-1">Publicado por ${n.author || 'Superintendência'}</p>
           </div>
-          ${n.body ? `<p class="text-xs text-slate-600 whitespace-pre-line">${n.body}</p>` : ''}
-          ${n.imageData ? `<img src="${n.imageData}" onclick="openImageZoom('${n.id}')" alt="Folder EBD" class="w-full rounded-xl border border-slate-200 cursor-zoom-in max-h-96 object-contain bg-slate-50" />` : ''}
         </div>
-      `).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhum aviso publicado no mural.</p>';
-    }
-
-    function openImageZoom(id) {
-      const n = state.notices.find(x => x.id === id);
-      if (!n || !n.imageData) return;
-      openModal(`
-        <div class="space-y-3">
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-slate-700">${n.title || 'Folder IPB Vila Ré'}</span>
-            <button onclick="closeModal()" class="text-slate-500 font-bold text-lg">✕</button>
-          </div>
-          <img src="${n.imageData}" class="w-full rounded-xl" />
-          <a href="${n.imageData}" download="Folder_IPB_VilaRe.jpg" class="block text-center w-full bg-ipb-green text-white text-xs font-bold py-2.5 rounded-xl">📥 Baixar Imagem</a>
-        </div>
-      `);
-    }
-
-    async function deleteNotice(id) {
-      state.notices = state.notices.filter(n => n.id !== id);
-      await saveState();
-      renderNotices();
-      showToast('Aviso excluído.');
+      `).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhum aviso no mural.</p>';
     }
 
     // =========================================================================
-    // 11. FÓRUM (PERGUNTAS & RESPOSTAS) E DICAS TEOLÓGICAS
-    // =========================================================================
-    function openNewQuestionModal() {
-      const defaultAuthor = session.role !== 'guest' ? session.name : '';
-      openModal(`
-        <div class="space-y-3">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-slate-800">💬 Nova Pergunta no Fórum</h3>
-            <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
-          </div>
-          <input type="text" id="fqAuthorInput" value="${defaultAuthor}" placeholder="Seu nome" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-          <select id="fqClassTagInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-            <option value="Geral / Congregação">Geral / Congregação</option>
-            ${state.classes.map(c => `<option value="${c.name}">${c.name}</option>`).join('')}
-          </select>
-          <textarea id="fqQuestionInput" rows="3" placeholder="Escreva sua dúvida sobre a lição bíblica ou tema da EBD..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
-          <button onclick="saveNewQuestion()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">Publicar Pergunta</button>
-        </div>
-      `);
-    }
-
-    async function saveNewQuestion() {
-      const author = (document.getElementById('fqAuthorInput')?.value || '').trim() || 'Membro IPB';
-      const classTag = document.getElementById('fqClassTagInput')?.value || 'Geral / Congregação';
-      const question = (document.getElementById('fqQuestionInput')?.value || '').trim();
-      if (!question) return showToast('Escreva sua pergunta antes de publicar.');
-
-      state.forumQuestions.unshift({
-        id: 'fq_' + Date.now(),
-        author,
-        roleLabel: getSessionRoleDisplay(),
-        classTag,
-        question,
-        createdAt: Date.now(),
-        replies: []
-      });
-
-      await saveState();
-      closeModal();
-      renderForum();
-      showToast('Pergunta publicada no Fórum!');
-    }
-
-    async function addForumReply(questionId) {
-      const input = document.getElementById(`replyInput_${questionId}`);
-      const text = (input?.value || '').trim();
-      if (!text) return showToast('Digite uma resposta.');
-
-      const q = state.forumQuestions.find(x => x.id === questionId);
-      if (!q) return;
-
-      q.replies.push({
-        id: 'rep_' + Date.now(),
-        author: session.role !== 'guest' ? session.name : 'Membro / Visitante',
-        roleLabel: getSessionRoleDisplay(),
-        text,
-        createdAt: Date.now()
-      });
-
-      await saveState();
-      renderForum();
-      showToast('Resposta enviada!');
-    }
-
-    async function deleteForumQuestion(id) {
-      if (session.role !== 'admin') return;
-      state.forumQuestions = state.forumQuestions.filter(q => q.id !== id);
-      await saveState();
-      renderForum();
-      showToast('Tópico excluído.');
-    }
-
-    function renderForum() {
-      const isAdmin = session.role === 'admin';
-      const container = document.getElementById('forumList');
-      if (!container) return;
-
-      container.innerHTML = (state.forumQuestions || []).map(q => `
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-bold bg-ipb-light text-ipb-green px-2 py-0.5 rounded-full">${q.classTag}</span>
-              <p class="text-[11px] font-bold text-slate-500 mt-1">${q.author} <span class="font-normal">(${q.roleLabel})</span></p>
-            </div>
-            ${isAdmin ? `<button onclick="deleteForumQuestion('${q.id}')" class="bg-rose-50 text-rose-600 px-2 py-1 rounded-lg text-xs font-bold">🗑️</button>` : ''}
-          </div>
-          <p class="text-xs font-extrabold text-slate-800 leading-relaxed">${q.question}</p>
-
-          <div class="space-y-1.5 pl-3 border-l-2 border-emerald-200">
-            ${(q.replies || []).map(r => `
-              <div class="bg-slate-50 p-2.5 rounded-xl text-xs">
-                <p class="text-[10px] font-extrabold text-ipb-green">${r.author} • ${r.roleLabel}</p>
-                <p class="text-slate-700 mt-0.5">${r.text}</p>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="flex gap-1.5 pt-1">
-            <input type="text" id="replyInput_${q.id}" placeholder="Escreva uma resposta..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50" />
-            <button onclick="addForumReply('${q.id}')" class="bg-ipb-green text-white text-xs font-bold px-3 py-2 rounded-xl">Responder</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
+    // 11. DICAS TEOLÓGICAS (LIVROS, ARTIGOS & MÚSICAS) E CONVERSÃO DE ARQUIVOS
+    // 11. Dicas Teológicas (livros, artigos e músicas) e conversão de arquivos
     function setTipsFilter(cat) {
       activeTipFilter = cat;
       ['all', 'livro', 'artigo', 'musica'].forEach(c => {
@@ -2746,8 +2470,8 @@
     }
 
     // =========================================================================
-    // 11B. QUIZ BÍBLICO (BASEADO NOS ESTUDOS E PREGAÇÕES) & RANKING
-    // =========================================================================
+    // 11B. QUIZ BÍBLICO (GERAÇÃO MANUAL/AUTO, FILTRO POR CLASSE E RANKING SEMANAL)
+    // 11B. Quiz Bíblico (geração manual/auto, filtro por classe e ranking semanal)
     function getQuizUserKey() {
       if (session.role === 'student' && session.studentId) return `stu_${session.studentId}`;
       if (session.role === 'teacher' && session.teacherId) return `tch_${session.teacherId}`;
@@ -2759,26 +2483,6 @@
     function getQuizUserDisplayName() {
       if (session.role !== 'guest') return session.name;
       return (sessionStorage.getItem('ebd_quiz_guest_name') || '').trim();
-    }
-
-    function getTodayIsoDate() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function getQuizCreatedTodayCount() {
-      const todayStr = getTodayIsoDate();
-      return (state.quizQuestions || []).filter(q => {
-        if (!q.createdAt) return false;
-        const dt = new Date(q.createdAt);
-        const y = dt.getFullYear();
-        const m = String(dt.getMonth() + 1).padStart(2, '0');
-        const d = String(dt.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}` === todayStr;
-      }).length;
     }
 
     function setQuizSubTab(sub) {
@@ -2803,6 +2507,7 @@
       renderQuizAndRanking();
     }
 
+    // Limite diário de até 5 perguntas criadas por dia pelo Administrador
     function getTodayQuizQuestionsCount() {
       const todayStr = new Date().toISOString().slice(0, 10);
       return (state.quizQuestions || []).filter(q => {
@@ -2825,8 +2530,11 @@
       const lessonEntries = Object.entries(state.lessons || {});
       const sermonEntries = state.sermons || [];
 
+      if (lessonEntries.length === 0 && sermonEntries.length === 0) {
+        return showToast('Cadastre primeiro um Estudo de Classe ou Pregação para criar perguntas.');
+      }
+
       const sourceOptions = [
-        `<option value="geral||Tema Geral da EBD">📌 Tema Geral da EBD (Todas as classes)</option>`,
         ...lessonEntries.map(([k, l]) => {
           const cls = state.classes.find(c => c.id === l.classId);
           const label = `📖 Estudo (${cls ? cls.name : 'Classe'}): ${l.title}`;
@@ -2875,7 +2583,7 @@
         return showToast('Limite diário atingido: máximo de 5 perguntas por dia.');
       }
 
-      const sourceRaw = document.getElementById('qzSourceSelect')?.value || 'geral||Tema Geral da EBD';
+      const sourceRaw = document.getElementById('qzSourceSelect')?.value || 'pregacao||Sermão EBD';
       const [sourceType, classId, sourceTitle] = sourceRaw.split('|');
       const question = (document.getElementById('qzQuestionInput')?.value || '').trim();
       const options = [0, 1, 2, 3].map(i => (document.getElementById(`qzOpt_${i}`)?.value || '').trim());
@@ -2904,6 +2612,14 @@
       closeModal();
       renderQuizAndRanking();
       showToast('Pergunta adicionada ao Quiz!');
+    }
+
+    async function deleteQuizQuestion(id) {
+      if (session.role !== 'admin') return;
+      state.quizQuestions = (state.quizQuestions || []).filter(q => q.id !== id);
+      await saveState();
+      renderQuizAndRanking();
+      showToast('Pergunta removida.');
     }
 
     function openAutoGenerateQuizModal() {
@@ -2966,6 +2682,7 @@
       `);
     }
 
+    // Extração e validação de texto em português de arquivos PDF/TXT anexados
     function decodeBase64ToUint8Array(dataUrl) {
       const base64 = dataUrl.split(',')[1] || '';
       const bin = atob(base64);
@@ -2976,7 +2693,6 @@
 
     function isCleanPortugueseText(str) {
       if (!str || str.length < 15) return false;
-      // Rejeita strings com caracteres de controle ou símbolos típicos de PDF binário comprimido
       if (/[\x00-\x08\x0E-\x1F\uFFFD~\\^{}\[\]<>|]/.test(str)) return false;
       const letters = (str.match(/[a-zA-ZÀ-ÿ\s.,;:!?'"()-]/g) || []).length;
       const ratio = letters / str.length;
@@ -2993,7 +2709,6 @@
           return txt.split(/\r?\n/).filter(line => isCleanPortugueseText(line.trim())).join('\n').slice(0, 12000);
         }
 
-        // Leitura real de páginas PDF usando pdf.js (descompacta streams FlateDecode corretamente)
         if ((fileName.toLowerCase().endsWith('.pdf') || dataUrl.startsWith('data:application/pdf')) && window.pdfjsLib) {
           const loadingTask = window.pdfjsLib.getDocument({ data: bytes });
           const pdf = await loadingTask.promise;
@@ -3024,7 +2739,6 @@
       const generated = [];
       const usedSentences = new Set();
 
-      // Extrai frases-chave reais em português limpo e cria perguntas de compreensão
       for (let i = 0; i < clean.length && generated.length < count; i++) {
         const sentence = clean[i];
         if (usedSentences.has(sentence)) continue;
@@ -3062,7 +2776,6 @@
         });
       }
 
-      // Completa até a quantidade solicitada com perguntas estruturadas sobre o tema/passagem
       while (generated.length < count) {
         const idx = generated.length + 1;
         generated.push({
@@ -3135,7 +2848,6 @@
 
       let newQuestions = [];
 
-      // Tenta análise avançada via Gemini API (inclusive leitura direta de PDF em base64)
       try {
         const apiKey = "";
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
@@ -3197,9 +2909,7 @@
             }));
           }
         }
-      } catch {
-        // Fallback automático caso esteja offline ou fora do ambiente com chave runtime
-      }
+      } catch {}
 
       if (newQuestions.length === 0) {
         newQuestions = buildLocalSmartQuestions(metaTitle, rawText, sourceType, count).map(q => ({
@@ -3225,7 +2935,36 @@
       showToast(`Participando como ${val}!`);
     }
 
+    // Janela semanal do Ranking: aberto de Segunda-feira 00:00 até Domingo 18:00
+    function getWeeklyRankingWindowInfo(now = new Date()) {
+      const day = now.getDay();
+      const hour = now.getHours();
+      const isOpen = day !== 0 || hour < 18;
+
+      const mondayStart = new Date(now);
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      mondayStart.setDate(now.getDate() + diffToMonday);
+      mondayStart.setHours(0, 0, 0, 0);
+
+      const sundayEnd = new Date(mondayStart);
+      sundayEnd.setDate(mondayStart.getDate() + 6);
+      sundayEnd.setHours(18, 0, 0, 0);
+
+      const fmt = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+      return {
+        isOpen,
+        startMs: mondayStart.getTime(),
+        endMs: sundayEnd.getTime(),
+        periodLabel: `Seg ${fmt(mondayStart)} 00:00 até Dom ${fmt(sundayEnd)} 18:00`
+      };
+    }
+
     async function confirmQuizAnswer(questionId) {
+      const rankingWindow = getWeeklyRankingWindowInfo();
+      if (!rankingWindow.isOpen) {
+        return showToast('O ranking semanal encerrou no domingo às 18:00. Reabre na segunda-feira às 00:00!');
+      }
+
       let userKey = getQuizUserKey();
       let displayName = getQuizUserDisplayName();
 
@@ -3254,11 +2993,12 @@
           roleLabel: getSessionRoleDisplay(),
           answers: {}
         };
+      } else {
+        state.quizAnswers[userKey].name = displayName;
+        state.quizAnswers[userKey].roleLabel = getSessionRoleDisplay();
       }
 
       const isCorrect = chosenIndex === Number(q.correctIndex);
-      state.quizAnswers[userKey].name = displayName;
-      state.quizAnswers[userKey].roleLabel = getSessionRoleDisplay();
       state.quizAnswers[userKey].answers[questionId] = {
         chosenIndex,
         isCorrect,
@@ -3267,44 +3007,21 @@
 
       await saveState();
       renderQuizAndRanking();
-      showToast(isCorrect ? '🎉 Resposta correta! +10 pontos no ranking!' : 'Confira a resposta correta destacada em verde.');
-    }
-
-    function confirmDeleteQuizQuestion(questionId) {
-      if (session.role !== 'admin') return;
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-rose-700">⚠️ Excluir Pergunta do Quiz</h3>
-            <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
-          </div>
-          <p class="text-xs text-slate-600">Tem certeza que deseja excluir esta pergunta do Quiz?</p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="closeModal()" class="bg-slate-100 text-slate-700 text-xs font-bold py-3 rounded-xl">Cancelar</button>
-            <button onclick="executeDeleteQuizQuestion('${questionId}')" class="bg-rose-600 text-white text-xs font-bold py-3 rounded-xl">Sim, Excluir</button>
-          </div>
-        </div>
-      `);
-    }
-
-    async function executeDeleteQuizQuestion(questionId) {
-      if (session.role !== 'admin') return;
-      state.quizQuestions = (state.quizQuestions || []).filter(q => q.id !== questionId);
-      await saveState();
-      closeModal();
-      renderQuizAndRanking();
-      showToast('Pergunta removida do Quiz.');
+      showToast(isCorrect ? '🎉 Resposta correta! +10 pontos no ranking!' : 'Resposta confirmada! Veja o gabarito abaixo.');
     }
 
     function buildQuizRankingList() {
       const validIds = new Set((state.quizQuestions || []).map(q => q.id));
       const ansMap = state.quizAnswers || {};
+      const win = getWeeklyRankingWindowInfo();
       const list = Object.entries(ansMap).map(([key, entry]) => {
         const answers = entry?.answers || {};
         let correctCount = 0;
         let totalAnswered = 0;
         Object.entries(answers).forEach(([qId, ans]) => {
           if (!validIds.has(qId)) return;
+          const ts = Number(ans?.answeredAt || 0);
+          if (ts < win.startMs || ts > win.endMs) return;
           totalAnswered += 1;
           if (ans && ans.isCorrect) correctCount += 1;
         });
@@ -3322,14 +3039,15 @@
       return list;
     }
 
+    // Regra de escopo: alunos respondem apenas aos sermões ou materiais da própria classe
     function isQuestionAllowedForCurrentUser(q) {
       if (session.role !== 'student') return true;
-      // Alunos respondem apenas às perguntas do material da sua classe ou dos sermões pregados (e temas gerais)
-      if (q.sourceType === 'pregacao' || q.sourceType === 'geral') return true;
-      if (q.classId) return q.classId === session.classId;
-      // Retrocompatibilidade para perguntas antigas sem classId explícito
-      const myCls = state.classes.find(c => c.id === session.classId);
-      if (myCls && q.sourceTitle && q.sourceTitle.includes(`(${myCls.name})`)) return true;
+      if (q.sourceType === 'pregacao') return true;
+      if (q.sourceType === 'estudo') {
+        if (q.classId) return q.classId === session.classId;
+        const myCls = state.classes.find(c => c.id === session.classId);
+        if (myCls && q.sourceTitle && q.sourceTitle.includes(`(${myCls.name})`)) return true;
+      }
       return false;
     }
 
@@ -3338,6 +3056,7 @@
       const rView = document.getElementById('quizRankingView');
       if (!qView || !rView) return;
 
+      const win = getWeeklyRankingWindowInfo();
       const allQuestions = Array.isArray(state.quizQuestions) ? state.quizQuestions : [];
       const questions = allQuestions.filter(isQuestionAllowedForCurrentUser);
       const ranking = buildQuizRankingList();
@@ -3354,9 +3073,20 @@
       const myCls = session.role === 'student' ? state.classes.find(c => c.id === session.classId) : null;
       const studentScopeBanner = session.role === 'student' ? `
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-ipb-green font-semibold">
-          🎯 Exibindo perguntas dos estudos da sua classe (<b>${myCls ? myCls.name : 'Sua Classe'}</b>) e dos sermões pregados.
+          🎯 Você visualiza exclusivamente perguntas dos <b>sermões postados</b> e dos <b>materiais da classe ${myCls ? myCls.name : ''}</b>.
         </div>
       ` : '';
+
+      const rankingScheduleBanner = win.isOpen ? `
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-2.5 text-[11px] text-blue-900 font-semibold flex items-center justify-between gap-2">
+          <span>🟢 <b>Ranking Semanal Aberto</b></span>
+          <span class="text-[10px] font-bold">${win.periodLabel}</span>
+        </div>
+      ` : `
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-xs text-rose-900 font-semibold">
+          🔒 <b>Ranking Semanal Encerrado</b> (Domingo após 18:00). Novo ciclo abre na <b>Segunda-feira às 00:00</b>!
+        </div>
+      `;
 
       const guestBanner = session.role === 'guest' ? `
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
@@ -3368,7 +3098,7 @@
         </div>
       ` : '';
 
-      qView.innerHTML = studentScopeBanner + guestBanner + (questions.map((q, qIdx) => {
+      qView.innerHTML = rankingScheduleBanner + studentScopeBanner + guestBanner + (questions.map((q, qIdx) => {
         const prevAns = userAnswers[q.id];
         const hasAnswered = Boolean(prevAns);
         const correctIdx = Number(q.correctIndex);
@@ -3409,15 +3139,19 @@
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-ipb-light text-ipb-green">${q.sourceTitle || 'Estudo EBD'}</span>
-              ${isAdmin ? `<button onclick="confirmDeleteQuizQuestion('${q.id}')" title="Excluir pergunta" class="bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded-lg text-[11px] font-bold shrink-0">🗑️</button>` : ''}
+              ${isAdmin ? `<button onclick="deleteQuizQuestion('${q.id}')" class="bg-rose-50 text-rose-600 px-2 py-0.5 rounded-lg text-xs font-bold shrink-0">🗑️</button>` : ''}
             </div>
-            <p class="text-sm font-extrabold text-slate-800 leading-snug">${qIdx + 1}. ${q.question}</p>
-            <div class="space-y-2">${optionsHtml}</div>
-            ${!hasAnswered ? `
+            <h3 class="text-sm font-extrabold text-slate-800 leading-snug">${qIdx + 1}. ${q.question}</h3>
+            <div class="space-y-1.5">${optionsHtml}</div>
+            ${!hasAnswered ? (win.isOpen ? `
               <button onclick="confirmQuizAnswer('${q.id}')" class="w-full bg-ipb-green text-white text-xs font-bold py-2.5 rounded-xl shadow-sm active:scale-95 transition">
                 ✓ Confirmar Resposta
               </button>
             ` : `
+              <div class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center text-[11px] font-bold">
+                ⏳ Respostas fechadas até Segunda-feira às 00:00
+              </div>
+            `) : `
               <div class="p-3 rounded-xl ${prevAns.isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-amber-50 border border-amber-200 text-amber-950'} text-xs space-y-1">
                 <p class="font-extrabold">${prevAns.isCorrect ? '🎉 Você acertou! (+10 pts)' : `📌 Resposta correta: Alternativa ${String.fromCharCode(65 + correctIdx)}`}</p>
                 ${q.explanation ? `<p class="text-[11px] leading-relaxed">${q.explanation}</p>` : ''}
@@ -3425,16 +3159,15 @@
             `}
           </div>
         `;
-      }).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhuma pergunta publicada no Quiz ainda.</p>');
+      }).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhuma pergunta disponível para o seu perfil ainda.</p>');
 
-      // Renderização do Ranking
       const medals = ['🥇', '🥈', '🥉'];
       rView.innerHTML = `
         <div class="bg-gradient-to-r from-[#12352A] to-[#1B4D3E] text-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">Classificação Geral</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">${win.isOpen ? '🟢 Ranking Aberto • Ciclo Semanal' : '🔒 Ranking Encerrado • Resultado da Semana'}</span>
             <h3 class="text-base font-extrabold mt-0.5">🏆 Ranking do Quiz EBD</h3>
-            <p class="text-[11px] text-emerald-100/80">10 pontos por cada resposta correta</p>
+            <p class="text-[11px] text-emerald-100/90">Aberto de Segunda 00:00 até Domingo 18:00 • 10 pts/acerto</p>
           </div>
           <span class="text-3xl">🏅</span>
         </div>
@@ -3458,13 +3191,13 @@
               `;
             }).join('')}
           </div>
-        ` : '<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400">Nenhum participante pontuou ainda. Responda ao Quiz para estrear o ranking!</div>'}
+        ` : '<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400">Nenhum participante pontuou nesta semana ainda (Segunda 00:00 a Domingo 18:00).</div>'}
       `;
     }
 
     // =========================================================================
-    // 12. RELATÓRIOS CONSOLIDADOS & ENVIO (SUPERINTENDÊNCIA)
-    // =========================================================================
+    // 12. RELATÓRIOS CONSOLIDADOS E EXPORTAÇÃO (SUPERINTENDÊNCIA)
+    // 12. Relatórios consolidados e exportação (Superintendência)
     function renderReports() {
       const dt = getSelectedDate();
       const dayAtt = state.attendance[dt] || {};
@@ -3570,8 +3303,8 @@
     }
 
     // =========================================================================
-    // 13. NAVEGAÇÃO DE ABAS, MODAIS E INICIALIZAÇÃO GARANTIDA
-    // =========================================================================
+    // 13. NAVEGAÇÃO ENTRE ABAS, MODAIS, TOAST E INICIALIZAÇÃO DO APLICATIVO
+    // 13. Navegação entre abas, modais, toast e inicialização do aplicativo
     function switchTab(tab) {
       checkSessionTimeout();
       if (session.role !== 'admin' && tab === 'relatorios') {
@@ -3580,12 +3313,12 @@
       }
       activeTab = tab;
       activeClassId = null;
-      ['classes', 'chamada', 'estudo', 'pregacoes', 'quiz', 'forum', 'dicas', 'avisos', 'relatorios'].forEach(t => {
+      ['classes', 'chamada', 'estudo', 'pregacoes', 'quiz', 'dicas', 'avisos', 'relatorios'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
       });
       document.getElementById(`tab-${tab}`).classList.remove('hidden');
 
-      ['classes', 'estudo', 'pregacoes', 'quiz', 'forum', 'dicas', 'avisos', 'relatorios'].forEach(n => {
+      ['classes', 'estudo', 'pregacoes', 'quiz', 'dicas', 'avisos', 'relatorios'].forEach(n => {
         const btn = document.getElementById(`nav-${n}`);
         if (n === tab) {
           btn.classList.remove('text-slate-400', 'font-medium');
@@ -3622,7 +3355,6 @@
       setTimeout(() => { el.style.display = 'none'; }, 350);
     }
 
-    // Failsafe absoluto: garante que a tela inicial nunca fique travada por mais de 2.5s
     setTimeout(() => {
       hideSplash();
       try { checkInstallGate(); } catch {}
