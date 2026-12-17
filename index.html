@@ -143,7 +143,7 @@
     </div>
     <div class="bg-ipb-dark/75 border-t border-white/10">
       <div class="max-w-lg mx-auto px-4 py-1.5 flex items-center justify-between text-xs">
-        <span class="text-emerald-200 font-medium">📅 Domingo:</span>
+        <span id="headerWeekdayLabel" class="text-emerald-200 font-medium">📅 Hoje:</span>
         <div class="flex items-center gap-2">
           <input type="date" id="sundayDateInput" class="bg-white/10 text-white font-semibold px-2 py-1 rounded-lg border border-white/20 text-xs" />
           <span id="dbBadge" class="text-[10px] bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded font-semibold">LGPD • Nativo</span>
@@ -660,7 +660,7 @@
         let settled = false;
         const timer = setTimeout(() => {
           if (!settled) { settled = true; resolve(null); }
-        }, 1200);
+        }, 4000);
         try {
           const req = indexedDB.open(DB_NAME, 1);
           req.onupgradeneeded = (e) => {
@@ -874,7 +874,7 @@
         await saveState();
       } else {
         normalizeClassesTeachers();
-        await saveState();
+        // Não sobrescreve o banco caso não tenha encontrado dados por falha/timeout temporário
       }
     }
 
@@ -976,11 +976,46 @@
     }
 
     // 4. Login, perfis de acesso, timeout de 5 min e troca/reset de PIN
-    function getDefaultSunday() {
+    function getTodayLocalISO() {
       const d = new Date();
-      const diff = d.getDay();
-      d.setDate(d.getDate() - diff);
-      return d.toISOString().split('T')[0];
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDefaultSunday() {
+      return getTodayLocalISO();
+    }
+
+    function getWeekdayNameFromISO(isoDate) {
+      if (!isoDate) return 'Hoje';
+      const parts = String(isoDate).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return 'Hoje';
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      const names = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+      return names[d.getDay()] || 'Hoje';
+    }
+
+    function updateHeaderWeekdayLabel() {
+      const el = document.getElementById('headerWeekdayLabel');
+      if (!el) return;
+      el.textContent = `📅 ${getWeekdayNameFromISO(getSelectedDate())}:`;
+    }
+
+    function getSelectedDate() {
+      return document.getElementById('sundayDateInput')?.value || getTodayLocalISO();
+    }
+
+    function updateHeaderDayLabel(dateStr) {
+      const labelEl = document.getElementById('headerDayLabel');
+      if (!labelEl) return;
+      const str = dateStr || getSelectedDate();
+      const parts = str.split('-');
+      if (parts.length !== 3) return;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const weekDays = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+      labelEl.textContent = `📅 ${weekDays[dt.getDay()]}:`;
     }
 
     function getSelectedDate() {
@@ -1342,6 +1377,7 @@
 
     // 5. Renderização geral das telas, permissões e dashboard de classes
     function renderAll() {
+      updateHeaderWeekdayLabel();
       const isAdmin = session.role === 'admin';
       const isStudent = session.role === 'student';
       const showConsolidatedReport = isAdmin;
@@ -3384,9 +3420,13 @@
       try { generateAppleTouchIcon(); } catch {}
       const dateInput = document.getElementById('sundayDateInput');
       if (dateInput) {
-        dateInput.value = getDefaultSunday();
+        dateInput.value = getTodayLocalISO();
+        updateHeaderWeekdayLabel();
         dateInput.addEventListener('change', () => {
-          try { renderAll(); } catch (err) { console.error(err); }
+          try {
+            updateHeaderWeekdayLabel();
+            renderAll();
+          } catch (err) { console.error(err); }
         });
       }
 
