@@ -282,9 +282,14 @@
     <!-- ABA 2: PORTAL DE ESTUDOS (MATERIAIS DAS CLASSES) -->
     <section id="tab-estudo" class="hidden space-y-3">
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2">
-        <div class="flex justify-between items-center">
-          <h2 class="text-base font-extrabold text-slate-800">Portal de Estudos</h2>
-          <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">⏳ Válidos por 30d</span>
+        <div class="flex justify-between items-center gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-extrabold text-slate-800">Portal de Estudos</h2>
+            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">⏳ 30d</span>
+          </div>
+          <button id="btnNewLessonInPortal" onclick="openLessonModal(session.role === 'teacher' ? session.classId : (document.getElementById('studyClassSelect')?.value !== 'all' ? document.getElementById('studyClassSelect')?.value : (state.classes[0]?.id || '')))" class="hidden text-xs font-bold bg-ipb-green text-white px-3 py-1.5 rounded-xl shadow-sm active:scale-95 transition shrink-0">
+            + Subir Estudo
+          </button>
         </div>
         <div id="studyFilterContainer">
           <select id="studyClassSelect" onchange="renderStudentPortal()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50"></select>
@@ -499,9 +504,9 @@
     const ADMIN_LOGIN_PIN = '1648';
     const PREACHER_LOGIN_PIN = '7777';
     const STRUCTURAL_PASSWORD = '1958';
+    const ADMIN_RESET_WHATSAPP = '5511953050421';
     const TIMEOUT_5_MIN_MS = 5 * 60 * 1000;
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-
     const DEFAULT_MAINTENANCE = {
       enabled: false,
       message: 'Estamos realizando melhorias e atualizações na Escola Bíblica Dominical. Voltaremos em breve!',
@@ -602,8 +607,6 @@
     let structuralUnlockedUntil = 0;
     let session = { role: 'guest', name: 'Visitante', classId: null, studentId: null, teacherId: null, expiresAt: 0 };
 
-    // =========================================================================
-    // 2. PERSISTÊNCIA DE DADOS (INDEXEDDB + LOCALSTORAGE), BACKUP E NORMALIZAÇÃO
     // 2. Persistência de dados (IndexedDB + localStorage), backup e normalização
     function isStructuralUnlocked() {
       return Date.now() < structuralUnlockedUntil;
@@ -887,8 +890,6 @@
       }
     }
 
-    // =========================================================================
-    // 3. AUTORIZAÇÃO DO APARELHO (PIN 1864) E INSTALAÇÃO PWA
     // 3. Autorização do aparelho (PIN 1864) e instalação PWA
     function isDeviceAuthorized() {
       if (state.deviceAuthorized) return true;
@@ -974,8 +975,6 @@
       } catch {}
     }
 
-    // =========================================================================
-    // 4. LOGIN, PERFIS DE ACESSO, TIMEOUT DE 5 MIN E TROCA/RESET DE PIN
     // 4. Login, perfis de acesso, timeout de 5 min e troca/reset de PIN
     function getDefaultSunday() {
       const d = new Date();
@@ -1138,18 +1137,41 @@
 
     function openChangeOwnPinModal() {
       if (!(session.role === 'teacher' || session.role === 'student')) return;
+      const roleLabel = session.role === 'teacher' ? 'Professor' : 'Aluno(a)';
+      const cls = state.classes.find(c => c.id === session.classId);
+      const clsName = cls ? cls.name : '';
+
       openModal(`
         <div class="space-y-3.5">
           <div class="flex justify-between items-center">
-            <h3 class="text-base font-extrabold text-slate-800">🔑 Alterar Minha Senha (PIN)</h3>
+            <h3 class="text-base font-extrabold text-slate-800">🔑 Solicitar Alteração de PIN</h3>
             <button onclick="closeModal()" class="text-slate-400 font-bold text-lg">✕</button>
           </div>
-          <p class="text-xs text-slate-600">Olá, <b>${session.name}</b>! Escolha seu novo PIN numérico de 4 dígitos:</p>
-          <input type="password" inputmode="numeric" maxlength="4" id="ownNewPinInput" placeholder="Novo PIN (4 dígitos)" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-ipb-green focus:outline-none text-center text-lg font-extrabold tracking-[0.4em]" />
-          <input type="password" inputmode="numeric" maxlength="4" id="ownConfirmPinInput" placeholder="Confirme o Novo PIN" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-ipb-green focus:outline-none text-center text-lg font-extrabold tracking-[0.4em]" />
-          <button onclick="saveOwnNewPin()" class="w-full bg-ipb-green text-white text-xs font-bold py-3 rounded-xl shadow-md">Salvar Nova Senha</button>
+          <p class="text-xs text-slate-600">
+            Olá, <b>${session.name}</b>! Por segurança, toda alteração de PIN precisa ser autorizada pela Superintendência via WhatsApp.
+          </p>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-900">
+            <p class="font-bold">Mensagem que será enviada:</p>
+            <p class="mt-1 italic">"${roleLabel} ${session.name}${clsName ? ` (${clsName})` : ''} precisa alterar o PIN. Sim ou não?"</p>
+          </div>
+          <button onclick="requestOwnPinChangeWhatsApp()" class="w-full bg-emerald-600 text-white text-xs font-bold py-3.5 rounded-xl shadow-md">
+            💬 Solicitar Permissão no WhatsApp
+          </button>
+          <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Cancelar</button>
         </div>
       `);
+    }
+
+    function requestOwnPinChangeWhatsApp() {
+      const roleLabel = session.role === 'teacher' ? 'Professor' : 'Aluno(a)';
+      const cls = state.classes.find(c => c.id === session.classId);
+      const clsName = cls ? ` (${cls.name})` : '';
+      const msg = encodeURIComponent(
+        `${roleLabel} ${session.name}${clsName} precisa alterar o PIN. Sim ou não?`
+      );
+      window.open(`https://wa.me/${ADMIN_RESET_WHATSAPP}?text=${msg}`, '_blank');
+      closeModal();
+      showToast('Solicitação aberta no WhatsApp!');
     }
 
     async function saveOwnNewPin() {
@@ -1206,7 +1228,7 @@
         `• Classe: ${clsName}\n` +
         `• App: ${appUrl}`
       );
-      window.open(`https://wa.me/?text=${msg}`, '_blank');
+      window.open(`https://wa.me/${ADMIN_RESET_WHATSAPP}?text=${msg}`, '_blank');
       closeModal();
     }
 
@@ -1228,8 +1250,6 @@
       return 'Visitante';
     }
 
-    // =========================================================================
-    // 4B. CONTROLE DE MODO MANUTENÇÃO (ADMIN LIBERADO)
     // 4B. Controle de modo manutenção (Admin liberado)
     function updateMaintenanceOverlay() {
       const overlay = document.getElementById('maintenanceOverlay');
@@ -1320,8 +1340,6 @@
       showToast(state.maintenance.enabled ? 'Modo manutenção ATIVADO!' : 'Modo manutenção DESATIVADO!');
     }
 
-    // =========================================================================
-    // 5. RENDERIZAÇÃO GERAL DAS TELAS, PERMISSÕES E DASHBOARD DE CLASSES
     // 5. Renderização geral das telas, permissões e dashboard de classes
     function renderAll() {
       const isAdmin = session.role === 'admin';
@@ -1370,6 +1388,7 @@
       document.getElementById('btnNewSermon')?.classList.toggle('hidden', !(isAdmin || session.role === 'preacher'));
       document.getElementById('noticeActionButtons')?.classList.toggle('hidden', !canManageNotices());
       document.getElementById('btnNewTip')?.classList.toggle('hidden', !(isAdmin || session.role === 'teacher'));
+      document.getElementById('btnNewLessonInPortal')?.classList.toggle('hidden', !(isAdmin || session.role === 'teacher'));
       document.getElementById('quizCreatorBtns')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('adminReportActions')?.classList.toggle('hidden', !isAdmin);
 
@@ -1510,8 +1529,6 @@
       }).join('');
     }
 
-    // =========================================================================
-    // 6. CHAMADA DA CLASSE E CADASTRO/EXCLUSÃO DE ALUNOS E VISITANTES
     // 6. Chamada da classe e cadastro/exclusão de alunos e visitantes
     function openClass(classId) {
       activeClassId = classId;
@@ -1710,7 +1727,7 @@
       if (session.role !== 'admin') return;
       const stu = state.students.find(s => s.id === studentId);
       if (!stu) return;
-      const newPin = String(Math.floor(2000 + Math.random() * 7999));
+      const newPin = '1111';
       stu.pin = newPin;
       await saveState();
       renderClassAttendance();
@@ -1774,8 +1791,6 @@
       showToast('Cadastro removido.');
     }
 
-    // =========================================================================
-    // 7. GOVERNANÇA ADMIN: CRIAÇÃO/EDIÇÃO DE CLASSES E PROFESSORES
     // 7. Governança Admin: criação/edição de classes e professores
     function openCreateClassModal() {
       if (session.role !== 'admin') return;
@@ -1921,7 +1936,7 @@
       const tObj = (cls?.teachersList || []).find(t => t.id === teacherId);
       if (!cls || !tObj) return;
 
-      const newPin = String(Math.floor(1100 + Math.random() * 8800));
+      const newPin = '1111';
       tObj.pin = newPin;
       syncClassTeacherSummary(cls);
       await saveState();
@@ -2027,12 +2042,16 @@
       closeModal();
     }
 
-    // =========================================================================
-    // 8. PORTAL DE ESTUDOS (UPLOAD E DOWNLOAD DE PDF/TXT POR CLASSE)
     // 8. Portal de Estudos (upload e download de PDF/TXT por classe)
-    function openLessonModal() {
-      if (!canEditClass(activeClassId)) return;
-      const cls = state.classes.find(c => c.id === activeClassId);
+    let lessonTargetClassId = null;
+
+    function openLessonModal(classIdOverride = null) {
+      const targetId = classIdOverride || activeClassId || (session.role === 'teacher' ? session.classId : null);
+      if (!targetId || !canEditClass(targetId)) {
+        return showToast('Você só pode enviar materiais para a sua própria classe.');
+      }
+      lessonTargetClassId = targetId;
+      const cls = state.classes.find(c => c.id === targetId);
       const dt = getSelectedDate();
       openModal(`
         <div class="space-y-3">
@@ -2057,7 +2076,10 @@
     }
 
     async function saveLessonMaterial() {
-      if (!canEditClass(activeClassId)) return;
+      const targetId = lessonTargetClassId || activeClassId || (session.role === 'teacher' ? session.classId : null);
+      if (!targetId || !canEditClass(targetId)) {
+        return showToast('Sem permissão para publicar nesta classe.');
+      }
       const dt = document.getElementById('lessonDateInput')?.value || getSelectedDate();
       const title = (document.getElementById('lessonTitleInput')?.value || '').trim();
       const notes = (document.getElementById('lessonNotesInput')?.value || '').trim();
@@ -2071,10 +2093,10 @@
         fileName = file.name;
       }
 
-      const key = `${activeClassId}_${dt}`;
+      const key = `${targetId}_${dt}`;
       state.lessons[key] = {
         id: key,
-        classId: activeClassId,
+        classId: targetId,
         date: dt,
         title,
         notes,
@@ -2086,7 +2108,7 @@
 
       await saveState();
       closeModal();
-      renderClassAttendance();
+      if (activeClassId) renderClassAttendance();
       renderStudentPortal();
       showToast('Estudo publicado com sucesso!');
     }
@@ -2143,8 +2165,6 @@
       }).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhum estudo publicado para este filtro ainda.</p>';
     }
 
-    // =========================================================================
-    // 9. PREGAÇÕES & ESBOÇOS (PREGADOR E ADMINISTRADOR)
     // 9. Pregações e Esboços (Pregador e Administrador)
     function openSermonModal() {
       if (!(session.role === 'admin' || session.role === 'preacher')) return;
@@ -2253,8 +2273,6 @@
       `).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhuma pregação publicada ainda.</p>';
     }
 
-    // =========================================================================
-    // 10. MURAL DE AVISOS & FOLDERS (ADMIN E PROFESSORES)
     // 10. Mural de Avisos e Folders (Admin e Professores)
     function openNoticeModal() {
       if (!canManageNotices()) return;
@@ -2348,8 +2366,6 @@
       `).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhum aviso no mural.</p>';
     }
 
-    // =========================================================================
-    // 11. DICAS TEOLÓGICAS (LIVROS, ARTIGOS & MÚSICAS) E CONVERSÃO DE ARQUIVOS
     // 11. Dicas Teológicas (livros, artigos e músicas) e conversão de arquivos
     function setTipsFilter(cat) {
       activeTipFilter = cat;
@@ -2479,8 +2495,6 @@
       });
     }
 
-    // =========================================================================
-    // 11B. QUIZ BÍBLICO (GERAÇÃO MANUAL/AUTO, FILTRO POR CLASSE E RANKING SEMANAL)
     // 11B. Quiz Bíblico (geração manual/auto, filtro por classe e ranking semanal)
     function getQuizUserKey() {
       if (session.role === 'student' && session.studentId) return `stu_${session.studentId}`;
@@ -3205,8 +3219,6 @@
       `;
     }
 
-    // =========================================================================
-    // 12. RELATÓRIOS CONSOLIDADOS E EXPORTAÇÃO (SUPERINTENDÊNCIA)
     // 12. Relatórios consolidados e exportação (Superintendência)
     function renderReports() {
       const dt = getSelectedDate();
@@ -3312,8 +3324,6 @@
       a.click();
     }
 
-    // =========================================================================
-    // 13. NAVEGAÇÃO ENTRE ABAS, MODAIS, TOAST E INICIALIZAÇÃO DO APLICATIVO
     // 13. Navegação entre abas, modais, toast e inicialização do aplicativo
     function switchTab(tab) {
       checkSessionTimeout();
