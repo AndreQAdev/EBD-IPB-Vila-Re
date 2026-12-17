@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <!-- METADADOS, PWA E BIBLIOTECAS EXTERNAS (TAILWIND, PDF.JS E FONTES) -->
+  <!-- Metadados, PWA e bibliotecas externas -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1B4D3E" />
@@ -15,7 +15,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
-    // Configuração do worker do PDF.js e paleta de cores institucionais da IPB
+    // Configuração do PDF.js e paleta institucional IPB
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
@@ -37,7 +37,7 @@
       }
     }
   </script>
-  <!-- ESTILOS GLOBAIS MOBILE (SAFE-AREA, SCROLL E ANIMAÇÕES DA SPLASH) -->
+  <!-- Estilos globais e animações mobile -->
   <style>
     html, body {
       min-height: 100dvh;
@@ -68,9 +68,7 @@
 </head>
 <body class="text-slate-800 antialiased select-none">
 
-  <!-- ======================================================================= -->
-  <!-- TELA DE ABERTURA (SPLASH SCREEN COM LOGOTIPO OFICIAL IPB VILA RÉ)       -->
-  <!-- ======================================================================= -->
+  <!-- Tela de abertura (Splash Screen) -->
   <div id="splashScreen" class="fixed inset-0 z-50 bg-gradient-to-b from-[#12352A] via-[#1B4D3E] to-[#12352A] flex flex-col items-center justify-between p-8 text-white transition-opacity duration-500">
     <div class="w-full flex justify-end">
       <span class="text-[11px] font-semibold tracking-widest uppercase text-emerald-200/80 bg-white/10 px-3 py-1 rounded-full">IPB Vila Ré</span>
@@ -97,7 +95,6 @@
     </div>
     <p class="text-[11px] text-emerald-200/80 text-center max-w-xs leading-relaxed">"Habite, ricamente, em vós a palavra de Cristo; instruí-vos e aconselhai-vos mutuamente em toda a sabedoria..." Cl 3:16</p>
   </div>
-  <!-- Temporizador de segurança para ocultar a tela de abertura -->
   <script>
     setTimeout(function () {
       var s = document.getElementById('splashScreen');
@@ -109,9 +106,7 @@
     }, 2200);
   </script>
 
-  <!-- ======================================================================= -->
-  <!-- CABEÇALHO SUPERIOR FIXO (IDENTIFICAÇÃO, LOGIN E SELETOR DE DOMINGO)     -->
-  <!-- ======================================================================= -->
+  <!-- Cabeçalho fixo com identificação, login e data do dia -->
   <header class="bg-ipb-green text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -152,14 +147,11 @@
     </div>
   </header>
 
-  <!-- ======================================================================= -->
-  <!-- CONTEÚDO PRINCIPAL DAS ABAS                                             -->
-  <!-- ======================================================================= -->
+  <!-- Conteúdo principal das abas -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    <!-- ABA 1: CLASSES, ANIVERSARIANTES DO DIA E PAINEL ADMIN -->
+    <!-- Aba Classes: aniversariantes, painel do aluno e gestão -->
     <section id="tab-classes" class="space-y-4">
-      <!-- Banner de aprovações estruturais pendentes -->
       <div id="pendingApprovalsBanner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-xs font-extrabold text-amber-900">🛡️ Aprovações Pendentes (<span id="pendingCount">0</span>)</h3>
@@ -168,7 +160,6 @@
         <button onclick="openPendingApprovalsModal()" class="bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Revisar</button>
       </div>
 
-      <!-- Quadro de aniversariantes do dia (professores e alunos) -->
       <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-3.5 shadow-sm">
         <div class="flex items-center justify-between mb-1">
           <span class="text-[11px] font-extrabold uppercase text-amber-800">🎂 Aniversariantes do Dia</span>
@@ -177,7 +168,6 @@
         <div id="birthdayList" class="text-xs text-slate-700"></div>
       </div>
 
-      <!-- Painel individual quando logado como Aluno -->
       <div id="studentRestrictedView" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 space-y-3">
         <div class="flex items-center justify-between">
           <div>
@@ -193,7 +183,6 @@
         <div id="studentOwnReportContent" class="space-y-2.5"></div>
       </div>
 
-      <!-- Painel geral de classes (Visitante, Professor e Admin) -->
       <div id="classesManagementView" class="space-y-4">
         <div class="grid grid-cols-3 gap-2.5">
           <div class="bg-white p-3 rounded-2xl shadow-sm text-center">
@@ -210,7 +199,6 @@
           </div>
         </div>
 
-        <!-- Card de governança exclusivo da Superintendência (Admin) -->
         <div id="adminGovernanceCard" class="hidden bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -242,7 +230,7 @@
       </div>
     </section>
 
-    <!-- ABA 1B: TELA INTERNA DE CHAMADA DA CLASSE SELECIONADA -->
+    <!-- Aba Chamada: lista de presença da classe -->
     <section id="tab-chamada" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-1.5 flex-wrap">
         <button onclick="backToClasses()" class="text-xs font-bold text-ipb-green bg-ipb-light px-3 py-1.5 rounded-xl">← Classes</button>
@@ -279,7 +267,7 @@
       </div>
     </section>
 
-    <!-- ABA 2: PORTAL DE ESTUDOS (MATERIAIS DAS CLASSES) -->
+    <!-- Aba Estudos: materiais e PDFs por classe -->
     <section id="tab-estudo" class="hidden space-y-3">
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2">
         <div class="flex justify-between items-center gap-2">
@@ -298,7 +286,7 @@
       <div id="studentMaterialsList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ABA 3: PREGAÇÕES & ESBOÇOS DO PÚLPITO -->
+    <!-- Aba Pregações: sermões e esboços do púlpito -->
     <section id="tab-pregacoes" class="hidden space-y-3">
       <div class="flex items-center justify-between">
         <div>
@@ -310,7 +298,7 @@
       <div id="sermonsList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ABA 4: DICAS TEOLÓGICAS (LIVROS, ARTIGOS E MÚSICAS) -->
+    <!-- Aba Dicas Teológicas: livros, artigos e músicas -->
     <section id="tab-dicas" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -332,7 +320,7 @@
       <div id="tipsList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ABA 5: MURAL DE AVISOS & FOLDERS -->
+    <!-- Aba Avisos: comunicados e folders -->
     <section id="tab-avisos" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -347,7 +335,7 @@
       <div id="noticesList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ABA 6: QUIZ BÍBLICO & RANKING SEMANAL -->
+    <!-- Aba Quiz: perguntas e ranking semanal -->
     <section id="tab-quiz" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -364,7 +352,6 @@
         </div>
       </div>
 
-      <!-- Alternador entre Responder Perguntas e Ranking -->
       <div class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
         <button onclick="setQuizSubTab('questions')" id="quizSubBtn-questions" class="py-2 rounded-xl text-xs font-extrabold bg-ipb-green text-white transition">
           ❓ Perguntas (<span id="quizCountBadge">0</span>)
@@ -378,7 +365,7 @@
       <div id="quizRankingView" class="hidden space-y-3"></div>
     </section>
 
-    <!-- ABA 7: RELATÓRIOS CONSOLIDADOS (EXCLUSIVO ADMINISTRADOR) -->
+    <!-- Aba Relatórios: exclusivo Superintendência -->
     <section id="tab-relatorios" class="hidden space-y-3">
       <div class="bg-white p-4 rounded-2xl shadow-sm">
         <div class="flex justify-between items-center mb-2">
@@ -404,9 +391,7 @@
 
   </main>
 
-  <!-- ======================================================================= -->
-  <!-- BARRA DE NAVEGAÇÃO INFERIOR                                             -->
-  <!-- ======================================================================= -->
+  <!-- Barra de navegação inferior -->
   <nav class="bottom-nav fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 shadow-lg">
     <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-7 h-16">
       <button onclick="switchTab('classes')" id="nav-classes" class="flex flex-col items-center justify-center gap-0.5 text-ipb-green font-bold">
@@ -441,16 +426,13 @@
     </div>
   </nav>
 
-  <!-- ======================================================================= -->
-  <!-- MODAIS GLOBAIS, TOAST E BLOQUEIOS DE MANUTENÇÃO / APARELHO              -->
-  <!-- ======================================================================= -->
+  <!-- Modais globais, notificações e bloqueios de tela -->
   <div id="modalBackdrop" onclick="if(event.target===this) closeModal()" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
     <div id="modalContent" class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[88dvh] overflow-y-auto"></div>
   </div>
 
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-xs"></div>
 
-  <!-- Tela de bloqueio quando o Modo Manutenção estiver ativo -->
   <div id="maintenanceOverlay" class="hidden fixed inset-0 z-40 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-5">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-4">
       <div class="w-16 h-16 bg-amber-100 text-amber-700 rounded-2xl mx-auto flex items-center justify-center text-3xl shadow-inner">
@@ -470,7 +452,6 @@
     </div>
   </div>
 
-  <!-- Tela de autorização inicial do aparelho (PIN 1864) -->
   <div id="installGateOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-4">
       <div class="w-16 h-16 bg-ipb-light text-ipb-green rounded-2xl mx-auto flex items-center justify-center text-3xl shadow-inner">
@@ -491,11 +472,9 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- LÓGICA PRINCIPAL DO APLICATIVO (JAVASCRIPT)                             -->
-  <!-- ======================================================================= -->
+  <!-- Lógica principal do aplicativo -->
   <script>
-    // 1. Constantes de segurança, credenciais e estado padrão
+    // Constantes, credenciais e estado inicial
     const DB_NAME = 'EBD_IPB_VilaRe_DB';
     const STORE_NAME = 'app_data';
     const STORAGE_KEY = 'ebd_ipb_vilare_master_data';
@@ -596,7 +575,6 @@
       maintenance: { ...DEFAULT_MAINTENANCE }
     };
 
-    // Variáveis globais de estado e sessão ativa
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let dbInstance = null;
     let persistenceBlocked = false;
@@ -607,7 +585,7 @@
     let structuralUnlockedUntil = 0;
     let session = { role: 'guest', name: 'Visitante', classId: null, studentId: null, teacherId: null, expiresAt: 0 };
 
-    // 2. Persistência de dados (IndexedDB + localStorage), backup e normalização
+    // Persistência local (IndexedDB + localStorage) e backup
     function isStructuralUnlocked() {
       return Date.now() < structuralUnlockedUntil;
     }
@@ -740,7 +718,7 @@
       if (list.length > 0 && list[0].pin) cls.pin = list[0].pin;
     }
 
-    // Utilitários de formatação e seleção de aniversário (apenas Dia e Mês • LGPD)
+    // Formatação de aniversário (apenas dia e mês)
     function formatBirthdayDayMonth(bday) {
       if (!bday) return '';
       const clean = String(bday).trim();
@@ -800,7 +778,6 @@
       return '••••';
     }
 
-    // Mescla cadastros salvos anteriormente sem perda de dados
     function mergeSavedState(saved) {
       if (!saved || typeof saved !== 'object') return;
       if (Array.isArray(saved.classes) && saved.classes.length > 0) state.classes = saved.classes;
@@ -828,7 +805,6 @@
       normalizeClassesTeachers();
     }
 
-    // Remove materiais, sermões e avisos com mais de 30 dias
     function purgeExpiredItems() {
       const now = Date.now();
       state.sermons = (state.sermons || []).filter(s => !s.createdAt || (now - s.createdAt) < THIRTY_DAYS_MS);
@@ -874,7 +850,6 @@
         await saveState();
       } else {
         normalizeClassesTeachers();
-        // Não sobrescreve o banco caso não tenha encontrado dados por falha/timeout temporário
       }
     }
 
@@ -890,7 +865,7 @@
       }
     }
 
-    // 3. Autorização do aparelho (PIN 1864) e instalação PWA
+    // Autorização inicial do aparelho (PIN 1864) e instalação PWA
     function isDeviceAuthorized() {
       if (state.deviceAuthorized) return true;
       try {
@@ -975,7 +950,7 @@
       } catch {}
     }
 
-    // 4. Login, perfis de acesso, timeout de 5 min e troca/reset de PIN
+    // Data do dia atual, sessão e login
     function getTodayLocalISO() {
       const d = new Date();
       const y = d.getFullYear();
@@ -1186,35 +1161,15 @@
       const roleLabel = session.role === 'teacher' ? 'Professor' : 'Aluno(a)';
       const cls = state.classes.find(c => c.id === session.classId);
       const clsName = cls ? ` (${cls.name})` : '';
+      const appUrl = window.location.href.split('#')[0];
+      const approveLink = `${appUrl}#autorizar-reset=${encodeURIComponent(session.name)}|${encodeURIComponent(cls ? cls.name : '')}`;
       const msg = encodeURIComponent(
-        `${roleLabel} ${session.name}${clsName} precisa alterar o PIN. Sim ou não?`
+        `${roleLabel} ${session.name}${clsName} precisa alterar o PIN. Sim ou não?\n\n` +
+        `✅ Autorizar Reset: ${approveLink}`
       );
       window.open(`https://wa.me/${ADMIN_RESET_WHATSAPP}?text=${msg}`, '_blank');
       closeModal();
       showToast('Solicitação aberta no WhatsApp!');
-    }
-
-    async function saveOwnNewPin() {
-      const p1 = (document.getElementById('ownNewPinInput')?.value || '').trim();
-      const p2 = (document.getElementById('ownConfirmPinInput')?.value || '').trim();
-      if (!/^\d{4}$/.test(p1)) return showToast('O PIN deve conter exatamente 4 números.');
-      if (p1 !== p2) return showToast('Os PINs digitados não conferem.');
-
-      if (session.role === 'student') {
-        const stu = state.students.find(s => s.id === session.studentId);
-        if (stu) stu.pin = p1;
-      } else if (session.role === 'teacher') {
-        const cls = state.classes.find(c => c.id === session.classId);
-        if (cls) {
-          const tObj = (cls.teachersList || []).find(t => t.id === session.teacherId) || (cls.teachersList || [])[0];
-          if (tObj) tObj.pin = p1;
-          syncClassTeacherSummary(cls);
-        }
-      }
-
-      await saveState();
-      closeModal();
-      showToast('Sua senha (PIN) foi atualizada com sucesso!');
     }
 
     function openForgotPinModal() {
@@ -1241,15 +1196,68 @@
       const clsName = document.getElementById('forgotClassInput')?.value || '';
       if (!name) return showToast('Informe seu nome.');
       const appUrl = window.location.href.split('#')[0];
+      const approveLink = `${appUrl}#autorizar-reset=${encodeURIComponent(name)}|${encodeURIComponent(clsName)}`;
       const msg = encodeURIComponent(
         `Olá, Superintendência da EBD • IPB Vila Ré!\n` +
         `Solicito o *reset do meu PIN de acesso*.\n` +
         `• Nome: ${name}\n` +
-        `• Classe: ${clsName}\n` +
-        `• App: ${appUrl}`
+        `• Classe: ${clsName}\n\n` +
+        `✅ Autorizar Reset (Sim / Não): ${approveLink}`
       );
       window.open(`https://wa.me/${ADMIN_RESET_WHATSAPP}?text=${msg}`, '_blank');
       closeModal();
+    }
+
+    function checkUrlResetApproval() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#autorizar-reset=')) return;
+      const raw = decodeURIComponent(hash.replace('#autorizar-reset=', ''));
+      const [reqName, reqCls] = raw.split('|');
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+
+      openModal(`
+        <div class="space-y-3.5 text-center">
+          <h3 class="text-base font-extrabold text-ipb-green">🔐 Autorizar Reset de PIN</h3>
+          <p class="text-xs text-slate-600"><b>${reqName || 'Usuário'}</b>${reqCls ? ` (${reqCls})` : ''} solicitou redefinição de PIN para <b>1111</b>. Deseja autorizar?</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="closeModal()" class="bg-rose-50 text-rose-700 text-xs font-bold py-3 rounded-xl">❌ Não</button>
+            <button onclick="approveUrlReset('${(reqName || '').replace(/'/g, '')}')" class="bg-ipb-green text-white text-xs font-bold py-3 rounded-xl">✅ Sim (1111)</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function approveUrlReset(targetName) {
+      if (session.role !== 'admin') {
+        showToast('Entre como Superintendência (Admin) para concluir o reset.');
+        return openAuthModal();
+      }
+      const norm = (s) => String(s || '').trim().toLowerCase();
+      let changed = false;
+
+      const stu = state.students.find(s => norm(s.name) === norm(targetName));
+      if (stu) { stu.pin = '1111'; changed = true; }
+
+      if (!changed) {
+        for (const c of state.classes) {
+          const tch = (c.teachersList || []).find(t => norm(t.name) === norm(targetName));
+          if (tch) {
+            tch.pin = '1111';
+            syncClassTeacherSummary(c);
+            changed = true;
+            break;
+          }
+        }
+      }
+
+      if (changed) {
+        await saveState();
+        closeModal();
+        showToast(`PIN de ${targetName} redefinido para 1111!`);
+      } else {
+        closeModal();
+        showToast(`Usuário "${targetName}" não encontrado.`);
+      }
     }
 
     function logoutSession() {
@@ -1270,7 +1278,7 @@
       return 'Visitante';
     }
 
-    // 4B. Controle de modo manutenção (Admin liberado)
+    // Modo manutenção
     function updateMaintenanceOverlay() {
       const overlay = document.getElementById('maintenanceOverlay');
       if (!overlay) return;
@@ -1360,7 +1368,7 @@
       showToast(state.maintenance.enabled ? 'Modo manutenção ATIVADO!' : 'Modo manutenção DESATIVADO!');
     }
 
-    // 5. Renderização geral das telas, permissões e dashboard de classes
+    // Renderização geral e painel de classes
     function renderAll() {
       updateHeaderWeekdayLabel();
       const isAdmin = session.role === 'admin';
@@ -1550,7 +1558,7 @@
       }).join('');
     }
 
-    // 6. Chamada da classe e cadastro/exclusão de alunos e visitantes
+    // Chamada da classe e gestão de alunos
     function openClass(classId) {
       activeClassId = classId;
       ['classes', 'chamada', 'estudo', 'pregacoes', 'quiz', 'dicas', 'avisos', 'relatorios'].forEach(t => {
@@ -1603,7 +1611,7 @@
         preview.innerHTML = `
           <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <span class="text-[9px] font-extrabold uppercase text-blue-700">📖 Estudo do Domingo (${dt.split('-').reverse().join('/')})</span>
+              <span class="text-[9px] font-extrabold uppercase text-blue-700">📖 Estudo (${dt.split('-').reverse().join('/')})</span>
               <p class="text-xs font-extrabold text-slate-800 truncate">${lesson.title}</p>
             </div>
             <button onclick="downloadLessonFile('${lessonKey}')" class="shrink-0 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">📥 Baixar</button>
@@ -1757,8 +1765,7 @@
       const msg = encodeURIComponent(
         `Olá, ${stu.name}! Seu acesso à *EBD • IPB Vila Ré* foi redefinido pela Superintendência.\n` +
         `• Novo PIN: *${newPin}*\n` +
-        `• Link do App: ${appUrl}\n` +
-        `_(Você pode alterar esse PIN no botão Perfil após entrar)_`
+        `• Link do App: ${appUrl}`
       );
 
       openModal(`
@@ -1768,9 +1775,8 @@
           <div class="bg-emerald-50 border border-emerald-200 rounded-2xl py-3 text-2xl font-extrabold text-ipb-green tracking-[0.35em]">
             ${newPin}
           </div>
-          <p class="text-[11px] text-slate-500">Por privacidade (LGPD), este código não ficará visível nas listas.</p>
           <a href="https://wa.me/?text=${msg}" target="_blank" onclick="closeModal()" class="block w-full bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl shadow-md">
-            💬 Compartilhar no WhatsApp (Escolher Contato)
+            💬 Compartilhar no WhatsApp
           </a>
           <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Fechar</button>
         </div>
@@ -1812,7 +1818,7 @@
       showToast('Cadastro removido.');
     }
 
-    // 7. Governança Admin: criação/edição de classes e professores
+    // Governança Admin: classes e professores
     function openCreateClassModal() {
       if (session.role !== 'admin') return;
       const unlocked = isStructuralUnlocked();
@@ -2063,7 +2069,7 @@
       closeModal();
     }
 
-    // 8. Portal de Estudos (upload e download de PDF/TXT por classe)
+    // Portal de Estudos (upload/download por classe + aviso WhatsApp)
     let lessonTargetClassId = null;
 
     function openLessonModal(classIdOverride = null) {
@@ -2128,10 +2134,28 @@
       };
 
       await saveState();
-      closeModal();
       if (activeClassId) renderClassAttendance();
       renderStudentPortal();
-      showToast('Estudo publicado com sucesso!');
+
+      const cls = state.classes.find(c => c.id === targetId);
+      const appUrl = window.location.href.split('#')[0];
+      const msg = encodeURIComponent(
+        `📖 *Novo Estudo Publicado • EBD IPB Vila Ré*\n` +
+        `• Classe: ${cls ? cls.name : 'EBD'}\n` +
+        `• Título: *${title}*\n` +
+        `• Data: ${dt.split('-').reverse().join('/')}\n` +
+        `• Acesse no App: ${appUrl}`
+      );
+      openModal(`
+        <div class="space-y-3.5 text-center">
+          <h3 class="text-base font-extrabold text-ipb-green">✅ Estudo Publicado!</h3>
+          <p class="text-xs text-slate-600">Deseja avisar a turma no grupo do WhatsApp com o link do aplicativo?</p>
+          <a href="https://wa.me/?text=${msg}" target="_blank" onclick="closeModal()" class="block w-full bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl shadow-md">
+            💬 Avisar no Grupo do WhatsApp
+          </a>
+          <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Fechar</button>
+        </div>
+      `);
     }
 
     function downloadLessonFile(lessonKey) {
@@ -2186,7 +2210,7 @@
       }).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhum estudo publicado para este filtro ainda.</p>';
     }
 
-    // 9. Pregações e Esboços (Pregador e Administrador)
+    // Pregações e esboços (+ aviso WhatsApp)
     function openSermonModal() {
       if (!(session.role === 'admin' || session.role === 'preacher')) return;
       const dt = getSelectedDate();
@@ -2240,9 +2264,26 @@
       });
 
       await saveState();
-      closeModal();
       renderSermons();
-      showToast('Pregação publicada!');
+
+      const appUrl = window.location.href.split('#')[0];
+      const msg = encodeURIComponent(
+        `🎙️ *Nova Pregação / Esboço • EBD IPB Vila Ré*\n` +
+        `• Título: *${title}*\n` +
+        `• Pregador: ${preacher}\n` +
+        `${passage ? `• Texto Base: ${passage}\n` : ''}` +
+        `• Acesse no App: ${appUrl}`
+      );
+      openModal(`
+        <div class="space-y-3.5 text-center">
+          <h3 class="text-base font-extrabold text-ipb-green">✅ Pregação Publicada!</h3>
+          <p class="text-xs text-slate-600">Deseja avisar o grupo do WhatsApp com o link do aplicativo?</p>
+          <a href="https://wa.me/?text=${msg}" target="_blank" onclick="closeModal()" class="block w-full bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl shadow-md">
+            💬 Avisar no Grupo do WhatsApp
+          </a>
+          <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Fechar</button>
+        </div>
+      `);
     }
 
     function downloadSermonFile(id) {
@@ -2294,7 +2335,7 @@
       `).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhuma pregação publicada ainda.</p>';
     }
 
-    // 10. Mural de Avisos e Folders (Admin e Professores)
+    // Mural de avisos e folders
     function openNoticeModal() {
       if (!canManageNotices()) return;
       openModal(`
@@ -2387,7 +2428,7 @@
       `).join('') || '<p class="text-xs text-center text-slate-400 py-8">Nenhum aviso no mural.</p>';
     }
 
-    // 11. Dicas Teológicas (livros, artigos e músicas) e conversão de arquivos
+    // Dicas teológicas e conversão de arquivos
     function setTipsFilter(cat) {
       activeTipFilter = cat;
       ['all', 'livro', 'artigo', 'musica'].forEach(c => {
@@ -2516,7 +2557,7 @@
       });
     }
 
-    // 11B. Quiz Bíblico (geração manual/auto, filtro por classe e ranking semanal)
+    // Quiz Bíblico e ranking semanal
     function getQuizUserKey() {
       if (session.role === 'student' && session.studentId) return `stu_${session.studentId}`;
       if (session.role === 'teacher' && session.teacherId) return `tch_${session.teacherId}`;
@@ -2552,7 +2593,6 @@
       renderQuizAndRanking();
     }
 
-    // Limite diário de até 5 perguntas criadas por dia pelo Administrador
     function getTodayQuizQuestionsCount() {
       const todayStr = new Date().toISOString().slice(0, 10);
       return (state.quizQuestions || []).filter(q => {
@@ -2727,7 +2767,6 @@
       `);
     }
 
-    // Extração e validação de texto em português de arquivos PDF/TXT anexados
     function decodeBase64ToUint8Array(dataUrl) {
       const base64 = dataUrl.split(',')[1] || '';
       const bin = atob(base64);
@@ -2980,7 +3019,6 @@
       showToast(`Participando como ${val}!`);
     }
 
-    // Janela semanal do Ranking: aberto de Segunda-feira 00:00 até Domingo 18:00
     function getWeeklyRankingWindowInfo(now = new Date()) {
       const day = now.getDay();
       const hour = now.getHours();
@@ -3084,7 +3122,6 @@
       return list;
     }
 
-    // Regra de escopo: alunos respondem apenas aos sermões ou materiais da própria classe
     function isQuestionAllowedForCurrentUser(q) {
       if (session.role !== 'student') return true;
       if (q.sourceType === 'pregacao') return true;
@@ -3240,7 +3277,7 @@
       `;
     }
 
-    // 12. Relatórios consolidados e exportação (Superintendência)
+    // Relatórios consolidados e exportação
     function renderReports() {
       const dt = getSelectedDate();
       const dayAtt = state.attendance[dt] || {};
@@ -3249,7 +3286,7 @@
       const breakdown = document.getElementById('reportBreakdownList');
       if (!dateLabel || !pctBadge || !breakdown) return;
 
-      dateLabel.textContent = `Domingo: ${dt.split('-').reverse().join('/')}`;
+      dateLabel.textContent = `Data: ${dt.split('-').reverse().join('/')}`;
 
       let totalMat = 0;
       let totalPres = 0;
@@ -3345,7 +3382,7 @@
       a.click();
     }
 
-    // 13. Navegação entre abas, modais, toast e inicialização do aplicativo
+    // Navegação, modais, toast e inicialização
     function switchTab(tab) {
       checkSessionTimeout();
       if (session.role !== 'admin' && tab === 'relatorios') {
@@ -3449,6 +3486,7 @@
       } finally {
         hideSplash();
         try { checkInstallGate(); } catch {}
+        try { checkUrlResetApproval(); } catch {}
       }
     }
 
